@@ -6,4 +6,5 @@ pub fn get_api_router() -> Router<AppState> {
     Router::new()
         .nest("/account", account::get_router())
         .nest("/catalog", get_catalog_router())
+        .nest("/auth", auth::get_router())
 }
