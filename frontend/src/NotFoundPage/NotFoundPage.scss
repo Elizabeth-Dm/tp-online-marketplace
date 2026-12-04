@@ -1,1 +1,47 @@
-﻿
+﻿@use "../styles/variables" as *;
+
+.not-found-page {
+  min-height: 100vh;
+  background-color: $color-bg-main;
+  display: flex;
+  flex-direction: column;
+
+  &__main {
+    flex: 1; /* Растягиваем на всё оставшееся место */
+    display: flex;
+    justify-content: center; /* Центрируем по горизонтали */
+    align-items: center;     /* Центрируем по вертикали */
+    width: 100%;
+    padding: 40px 24px;
+  }
+
+  &__card {
+    width: 100%;
+    max-width: 480px;
+    padding: 48px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  &__code {
+    font-size: 64px;
+    font-weight: 800;
+    color: $color-accent-text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  &__text {
+    font-size: 13px;
+    color: $color-text-muted;
+    margin-bottom: 16px;
+  }
+}
