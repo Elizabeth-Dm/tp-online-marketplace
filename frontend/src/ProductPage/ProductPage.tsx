@@ -1,107 +1,152 @@
 ﻿import { useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
+import { AuctionPanel } from "../components/AuctionPanel/AuctionPanel";
+import { Avatar } from "../components/Avatar/Avatar";
+import { Breadcrumbs } from "../components/Breadcrumbs/Breadcrumbs";
 import { Button } from "../components/Button/Button";
-import { Rating } from "../components/Rating/Rating";
-import { productCard } from "../data/productCard";
+import { Card } from "../components/Card/Card";
+import { Gallery } from "../components/Gallery/Gallery";
+import { BasketIcon, HeartIcon } from "../components/Icons/Icons";
+import { IconButton } from "../components/IconButton/IconButton";
+import { QuestionForm } from "../components/QuestionForm/QuestionForm";
+import { QuestionItem } from "../components/QuestionItem/QuestionItem";
+import { ReviewItem } from "../components/ReviewItem/ReviewItem";
+import { productCard, type Question } from "../data/productCard";
 import "./ProductPage.scss";
 
-const formatPrice = (price: number) => `${price.toLocaleString("ru-RU")} ₽`;
-
 export function ProductPage() {
-  const { name, price, images, reviews } = productCard;
-  const [current, setCurrent] = useState(0);
+  const {
+    name,
+    price,
+    bidsCount,
+    endsInSeconds,
+    seller,
+    breadcrumbs,
+    description,
+    images,
+    reviews,
+  } = productCard;
 
-  const prev = () => setCurrent((i) => (i - 1 + images.length) % images.length);
-  const next = () => setCurrent((i) => (i + 1) % images.length);
+  const [questions, setQuestions] = useState<Question[]>(productCard.questions);
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
+
+  const averageText = averageRating.toLocaleString("ru-RU", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
+  const addQuestion = (text: string) => {
+    setQuestions((prev) => [
+      ...prev,
+      { id: Date.now(), author: "Вы", text, answer: "" },
+    ]);
+  };
 
   return (
     <div class="product-page">
       <Header />
 
-      <main class="product">
-        <div class="product__main">
-          <section class="gallery">
-            <div class="gallery__main">
-              {images[current] && (
-                <img class="gallery__img" src={images[current]} alt={name} />
-              )}
+      <main class="product-page__main">
+        <Breadcrumbs items={breadcrumbs} />
 
-              <button
-                class="gallery__arrow gallery__arrow--prev"
-                type="button"
-                aria-label="Предыдущее фото"
-                onClick={prev}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-              </button>
+        <div class="product-page__grid">
+          <Card class="product-page__gallery" aria-label="Фотографии товара">
+            <Gallery images={images} alt={name} />
+          </Card>
 
-              <button
-                class="gallery__arrow gallery__arrow--next"
-                type="button"
-                aria-label="Следующее фото"
-                onClick={next}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </button>
+          <Card class="product-page__info" aria-labelledby="product-title">
+            <div class="product-page__title-row">
+              <h1 class="product-page__title" id="product-title">
+                {name}
+              </h1>
+
+              <div class="product-page__icons">
+                <IconButton label="В корзину">
+                  <BasketIcon />
+                </IconButton>
+                <IconButton
+                  label="В избранное"
+                  active={isFavorite}
+                  aria-pressed={isFavorite}
+                  onClick={() => setIsFavorite((value) => !value)}
+                >
+                  <HeartIcon />
+                </IconButton>
+              </div>
             </div>
 
-            <div class="gallery__thumbs">
-              {images.map((src, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  class={`gallery__thumb ${i === current ? "is-active" : ""}`}
-                  aria-label={`Фото ${i + 1}`}
-                  onClick={() => setCurrent(i)}
-                >
-                  {src && <img src={src} alt="" />}
-                </button>
+            <div class="product-page__seller">
+              <Avatar letter={seller.charAt(0)} size="sm" />
+              <span class="product-page__seller-name">{seller}</span>
+            </div>
+
+            <AuctionPanel
+              price={price}
+              bidsCount={bidsCount}
+              endsInSeconds={endsInSeconds}
+            />
+
+            <div class="product-page__actions">
+              <Button
+                block
+                onClick={() => (window.location.href = "/checkout")}
+              >
+                Купить
+              </Button>
+              <Button variant="secondary" block>
+                Предложить цену
+              </Button>
+            </div>
+
+            <div class="product-page__description">
+              <h2 class="product-page__subtitle">Описание</h2>
+              {description.map((line) => (
+                <p class="product-page__description-line" key={line}>
+                  {line}
+                </p>
               ))}
             </div>
-          </section>
+          </Card>
 
-          <div class="product__title-row">
-            <h1 class="product__name">{name}</h1>
-            <span class="product__price">{formatPrice(price)}</span>
-          </div>
+          <Card class="product-page__reviews" aria-labelledby="reviews-title">
+            <header class="product-page__card-head">
+              <h2 class="product-page__card-title" id="reviews-title">
+                Отзывы
+              </h2>
+              <span class="product-page__summary">
+                ★ {averageText} · {reviews.length}
+              </span>
+            </header>
+
+            <div class="product-page__list">
+              {reviews.map((review) => (
+                <ReviewItem key={review.id} review={review} />
+              ))}
+            </div>
+
+            <a class="product-page__link" href="/reviews">
+              Все отзывы →
+            </a>
+          </Card>
+
+          <Card class="product-page__questions" aria-labelledby="questions-title">
+            <h2 class="product-page__card-title" id="questions-title">
+              Вопросы
+            </h2>
+
+            <div class="product-page__list">
+              {questions.map((question) => (
+                <QuestionItem key={question.id} question={question} />
+              ))}
+            </div>
+
+            <QuestionForm onSubmit={addQuestion} />
+          </Card>
         </div>
-
-        <section class="reviews">
-          <h2 class="reviews__title">Отзывы</h2>
-
-          <div class="reviews__list">
-            {reviews.map((review) => (
-              <article class="review" key={review.id}>
-                <div class="review__head">
-                  <div class="review__avatar" />
-                  <span class="review__name">{review.author}</span>
-                  <Rating value={review.rating} />
-                </div>
-                <p class="review__text">{review.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <aside class="product__actions">
-          <Button
-            type="button"
-            variant="secondary"
-            class="product__auction"
-          >
-            Начать аукцион
-          </Button>
-          <Button type="button" variant="secondary" class="product__add-to-cart">
-            В корзину
-          </Button>
-          <Button type="button" variant="primary">
-            Купить за {price} ₽
-          </Button>
-        </aside>
       </main>
     </div>
   );

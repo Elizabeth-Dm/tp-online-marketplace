@@ -1,7 +1,6 @@
 @use "./variables" as *;
 @use "sass:meta";
 
-@include meta.load-css("/vendor/normalize.css");
 
 *,
 *::before,
