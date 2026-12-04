@@ -105,6 +105,8 @@ const mockProducts: ProductData[] = [
 type SortOption = "newest" | "price-asc" | "price-desc" | "rating";
 
 export function CatalogPage() {
+  const query = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+
   const [selectedKind, setSelectedKind] = useState<CategoryFilter>("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -271,12 +273,30 @@ export function CatalogPage() {
           <div class="catalog__content">
             {filteredProducts.length === 0 ? (
               <div class="catalog__empty">
-                <div class="catalog__empty-icon">🔍</div>
+                <svg
+                  class="catalog__empty-icon"
+                  width="44"
+                  height="44"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
                 <h2 class="catalog__empty-title">Ничего не найдено</h2>
-                <p class="catalog__empty-text">
-                  По вашему запросу товаров не найдено.<br />
-                  Попробуйте изменить или сбросить фильтры
-                </p>
+                {query ? (
+                  <>
+                    <p class="catalog__empty-text">По запросу «{query}» товаров нет</p>
+                    <p class="catalog__empty-hint">Проверьте написание или сбросьте фильтры</p>
+                  </>
+                ) : (
+                  <p class="catalog__empty-text">Попробуйте изменить или сбросить фильтры</p>
+                )}
               </div>
             ) : (
               <div class="catalog__grid">
