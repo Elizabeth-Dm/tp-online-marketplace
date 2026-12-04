@@ -13,9 +13,7 @@ import { NotFoundPage } from "./NotFoundPage/NotFoundPage";
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
 
-  if (path === "/") return <LoginPage />;
-  if (path === "/login") return <LoginPage />;
-  
+  if (path === "" || path === "/login") return <LoginPage />;
   if (path === "/basket") return <BasketPage />;
   if (path === "/product") return <ProductPage />;
   if (path === "/account") return <AccountPage />;
@@ -23,7 +21,7 @@ function App() {
   if (path === "/account/orders") return <OrdersPage />;
   if (path === "/payment") return <PaymentPage />;
   if (path === "/success") return <SuccessPage />;
-  
+
   return <NotFoundPage />;
 }
 

@@ -1,31 +1,20 @@
 ﻿@use "../styles/variables" as *;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
-
-.login-page,
-.login-page *,
-.login-page *::before,
-.login-page *::after {
-  box-sizing: border-box;
-}
-
 .login-page {
   min-height: 100vh;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 24px 16px;
-  background: $color-bg-white; // Используем переменную
-  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
-  color: $color-text-main; // Используем переменную
+  padding: 80px 16px;
+  background: $color-bg-main;
+  color: $color-text-main;
 
   &__inner {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1000px;
     display: grid;
-    grid-template-columns: minmax(280px, 380px) 1px 1fr;
-    align-items: center;
-    gap: 48px;
+    grid-template-columns: 400px 1px 1fr;
+    align-items: start;
+    gap: 60px;
   }
 
   &__form-wrap {
@@ -36,7 +25,7 @@
   &__divider {
     align-self: stretch;
     min-height: 380px;
-    background: $color-border; // Заменили $divider на нашу переменную
+    background: $color-border;
   }
 
   &__hero {
@@ -46,10 +35,9 @@
 
   &__hero-img {
     width: 100%;
-    max-width: 640px;
+    max-width: 500px;
     height: auto;
     display: block;
-    user-select: none;
   }
 
   @media (max-width: 900px) {
@@ -58,117 +46,200 @@
       gap: 24px;
       justify-items: center;
     }
-
     &__divider {
-      width: 100%;
-      max-width: 380px;
-      height: 1px;
-      min-height: 0;
-      align-self: auto;
+      display: none;
     }
-
-    &__hero {
-      order: 3;
-    }
-
     &__hero-img {
-      max-width: 420px;
+      max-width: 320px;
     }
   }
 }
 
 .login-card {
   width: 100%;
-  max-width: 380px;
-  padding: 32px 28px 36px;
-  background: #feeedd; // Бежевый фон из макета
-  border-radius: 14px; // $radius-card
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  &__logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background-color: $color-primary;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  &__logo-text {
+    font-weight: 700;
+    font-size: 14px;
+  }
 
   &__tabs {
     display: flex;
-    justify-content: center;
     gap: 24px;
-    flex-wrap: wrap;
+    border-bottom: 1px solid $color-border;
+    margin-bottom: 24px;
+    height: 36px;
+    align-items: stretch;
   }
 
   &__tab {
-    padding: 0 0 3px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    padding-bottom: 12px;
     background: none;
     border: none;
-    border-bottom: 2px solid transparent;
+    outline: none;
     font: inherit;
     font-size: 15px;
+    line-height: 1;
     font-weight: 600;
-    color: $color-text-main;
+    color: $color-text-muted;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition: color 0.2s ease;
+    box-sizing: border-box;
+
+    border-bottom: none;
+    margin-bottom: -1px;
+
+    span {
+      position: relative;
+      display: inline-block;
+    }
 
     &:hover {
-      color: $color-primary-hover; // Оранжевый
+      color: $color-primary-hover;
     }
 
     &.is-active {
-      font-weight: 700;
-      border-bottom-color: $color-text-main;
+      color: $color-text-main;
 
-      &:hover {
-        color: $color-text-main;
+      span::after {
+        content: "";
+        position: absolute;
+        bottom: -13px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: $color-text-main;
       }
     }
   }
 
-  &__fields {
+  &__form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
+    min-height: 300px;
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  &__options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-top: -4px;
   }
 
   &__remember {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    color: $color-text-muted;
     cursor: pointer;
-    user-select: none;
-    transition: color 0.2s ease;
-    margin-top: 5px;
+  }
+
+  &__checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+
+  &__link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: $color-text-muted;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
 
     &:hover {
       color: $color-primary-hover;
     }
   }
 
-  &__checkbox {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: $color-primary; // Оранжевый чекбокс
-    cursor: pointer;
-  }
-
-  // Новый класс для центрирования нашей новой кнопки
-  &__actions {
+  &__role-switch {
     display: flex;
-    justify-content: center;
-    margin-top: 10px;
+    background-color: $color-bg-field;
+    border-radius: $radius-pill;
+    padding: 4px;
+    margin-bottom: 4px;
   }
 
-  @media (max-width: 480px) {
-    padding: 24px 18px 28px;
+  &__role {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: $radius-pill;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-text-muted;
+    cursor: pointer;
 
-    &__tabs {
-      gap: 16px;
+    &.is-active {
+      background-color: $color-primary;
+      color: $color-text-main;
     }
+  }
 
-    // На мобилках кнопка растягивается на всю ширину
-    &__actions {
-      width: 100%;
-      button {
-        width: 100%;
-      }
+  &__btn {
+    margin-top: 8px;
+  }
+
+  &__socials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  &__back {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $color-text-muted;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text-main;
     }
   }
 }
