@@ -1,0 +1,127 @@
+﻿@use "../styles/variables" as *;
+
+.checkout-page {
+  min-height: 100vh;
+  background-color: $color-bg-main;
+
+  &__main {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 24px 60px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  &__payment {
+    margin-top: 8px;
+  }
+
+  &__radio-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__summary-title {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  &__product {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &__product-image {
+    width: 60px;
+    height: 60px;
+    background-color: $color-placeholder;
+    border-radius: $radius-small;
+    flex-shrink: 0;
+  }
+
+  &__product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__product-name {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__product-seller {
+    font-size: 11px;
+    color: $color-text-muted;
+  }
+
+  &__summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: $color-text-muted;
+
+    span:last-child {
+      color: $color-text-main;
+      font-weight: 600;
+    }
+  }
+
+  &__summary-divider {
+    height: 1px;
+    background-color: $color-border;
+  }
+
+  &__summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  &__submit {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .checkout-page {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -140,6 +140,7 @@ export function BasketPage(_props: { path?: string }) {
                   type="button"
                   variant="primary"
                   class="basket-summary__button"
+                  onClick={() => (window.location.href = "/checkout")}
                 >
                   Оформить заказ
                 </Button>
