@@ -2,9 +2,9 @@
     AuctionProductData, BaseProductData, DefaultProductData, ProductData, ProductKind,
     ProductQuestion, ProductStatus,
 };
-use sqlx::PgPool;
-use uuid::Uuid;
+use sqlx::{PgPool, Postgres};
 
+#[derive(sqlx::FromRow)]
 struct ProductRow {
     id: i64,
     name: String,
@@ -20,7 +20,7 @@ struct ProductRow {
     last_bid_price: Option<i64>,
     bids_count: Option<i64>,
     auction_end_date: Option<chrono::DateTime<chrono::Utc>>,
-    questions_json: serde_json::Value,
+    questions_json: sqlx::types::Json<Vec<ProductQuestion>>,
 }
 
 pub struct CatalogService {
@@ -33,8 +33,7 @@ impl CatalogService {
     }
 
     fn map_row_to_product(row: ProductRow) -> ProductData {
-        let questions: Vec<ProductQuestion> =
-            serde_json::from_value(row.questions_json).unwrap_or_default();
+        let questions = row.questions_json.0;
 
         let kind = match row.kind.as_str() {
             "Collectible" => ProductKind::Collectible,
@@ -65,7 +64,7 @@ impl CatalogService {
                 base,
                 last_bid_price: row.last_bid_price.unwrap_or(0) as u64,
                 bids_count: row.bids_count.unwrap_or(0) as u64,
-                auction_end_date: row.auction_end_date.unwrap_or_else(chrono::Utc::now),
+                auction_end_date: row.auction_end_date.unwrap_or_else(|| chrono::Utc::now()),
             }),
             _ => ProductData::Default(DefaultProductData {
                 base,
@@ -80,8 +79,8 @@ impl CatalogService {
         &self,
         product_id: i64,
     ) -> Result<Option<ProductData>, sqlx::Error> {
-        let row = sqlx::query_as!(
-            ProductRow,
+        // Указываем Postgres в качестве целевой БД для трейта FromRow
+        let row = sqlx::query_as::<Postgres, ProductRow>(
             r#"
             SELECT
                 p.id, p.name, p.description, p.kind, p.status,
@@ -92,14 +91,14 @@ impl CatalogService {
                     json_agg(
                         json_build_object('question', q.question, 'answer', q.answer)
                     ) FILTER (WHERE q.id IS NOT NULL), '[]'
-                ) as "questions_json!"
+                ) as questions_json
             FROM products p
             LEFT JOIN product_questions q ON q.product_id = p.id
             WHERE p.id = $1
             GROUP BY p.id
             "#,
-            product_id
         )
+        .bind(product_id)
         .fetch_optional(&self.db)
         .await?;
 
@@ -107,8 +106,8 @@ impl CatalogService {
     }
 
     pub async fn list_products(&self) -> Result<Vec<ProductData>, sqlx::Error> {
-        let rows = sqlx::query_as!(
-            ProductRow,
+        // Указываем Postgres в качестве целевой БД для трейта FromRow
+        let rows = sqlx::query_as::<Postgres, ProductRow>(
             r#"
             SELECT
                 p.id, p.name, p.description, p.kind, p.status,
@@ -119,12 +118,12 @@ impl CatalogService {
                     json_agg(
                         json_build_object('question', q.question, 'answer', q.answer)
                     ) FILTER (WHERE q.id IS NOT NULL), '[]'
-                ) as "questions_json!"
+                ) as questions_json
             FROM products p
             LEFT JOIN product_questions q ON q.product_id = p.id
             GROUP BY p.id
             ORDER BY p.id DESC
-            "#
+            "#,
         )
         .fetch_all(&self.db)
         .await?;

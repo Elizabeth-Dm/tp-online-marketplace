@@ -1,2 +1,2 @@
-﻿pub mod endpoints;
-pub mod products;
+﻿pub mod products;
+pub use products::CatalogService;

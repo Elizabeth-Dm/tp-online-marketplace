@@ -9,16 +9,16 @@ use axum::{
 use serde::Deserialize;
 use std::sync::Arc;
 
+#[derive(Deserialize)]
+pub struct ProductParams {
+    pub search: Option<String>,
+}
+
 pub fn router(service: Arc<CatalogService>) -> Router {
     Router::new()
         .route("/products", get(list_products_handler))
         .route("/products/:id", get(get_product_handler))
         .with_state(service)
-}
-
-#[derive(Deserialize)]
-struct ProductParams {
-    search: Option<String>,
 }
 
 async fn list_products_handler(
@@ -34,7 +34,7 @@ async fn list_products_handler(
     match service.list_products().await {
         Ok(products) => (StatusCode::OK, Json(products)).into_response(),
         Err(err) => {
-            tracing::error!("Database error fetching product list: {:?}", err);
+            eprintln!("Database error fetching product list: {:?}", err);
             (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
         }
     }
@@ -48,7 +48,7 @@ async fn get_product_handler(
         Ok(Some(product)) => (StatusCode::OK, Json(product)).into_response(),
         Ok(None) => (StatusCode::NOT_FOUND, "Product not found").into_response(),
         Err(err) => {
-            tracing::error!("Database error fetching product {}: {:?}", id, err);
+            eprintln!("Database error fetching product {}: {:?}", id, err);
             (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
         }
     }
