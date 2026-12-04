@@ -12,6 +12,12 @@ export const LoginPage = (_props: { path?: string }) => {
 
   const handleSubmit = (e: Event) => {
     e.preventDefault();
+    
+    if (mode === "login" || mode === "register") {
+      window.location.href = "/account";
+    } else if (mode === "forgot") {
+      setMode("login");
+    }
   };
 
   return (
