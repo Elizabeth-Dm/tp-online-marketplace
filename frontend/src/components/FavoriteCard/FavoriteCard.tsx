@@ -13,13 +13,13 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
   return (
     <article class="fav-card">
       <div class="fav-card__image-wrap">
-        <div 
+        <div
           class="fav-card__image"
-          style={{ 
-            backgroundImage: item.photos.length > 0 ? `url(${item.photos[0]})` : "none" 
+          style={{
+            backgroundImage: item.photos.length > 0 ? `url(${item.photos[0]})` : "none",
           }}
         ></div>
-        
+
         <div class="fav-card__badges">
           <span class={`fav-card__badge ${isAuction ? "fav-card__badge--auction" : "fav-card__badge--default"}`}>
             {isAuction ? "Аукцион" : "Купить сразу"}
@@ -57,14 +57,14 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
           <span class="fav-card__seller">{item.sellerName}</span>
         </div>
         <div class="fav-card__price">{price} ₽</div>
-        
+
         <div class="fav-card__buttons">
-          <Button 
-            variant="primary" 
+          <Button
+            variant="primary"
             class="fav-card__btn-buy"
             onClick={() => (window.location.href = "/checkout")}
           >
-              Купить
+            Купить
           </Button>
           <Button variant="secondary" class="fav-card__btn-offer">Предложить цену</Button>
         </div>
