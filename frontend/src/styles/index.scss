@@ -1,29 +1,38 @@
-$color-primary: #e89b5b;
-$color-primary-hover: #db8a47;
-$color-primary-soft: #f6e5d6;
-$color-primary-soft-hover: #f0d7c2;
-$color-accent-text: #b05f22;
+@use "./variables" as *;
+@use "sass:meta";
 
-$color-bg-main: #edebe9;
-$color-bg-white: #ffffff;
-$color-bg-field: #f3f1ef;
-$color-bg-field-hover: #eae7e4;
-$color-bg-muted: #f6f4f2;
+@include meta.load-css("/vendor/normalize.css");
 
-$color-text-main: #222222;
-$color-text-muted: #77706a;
-$color-text-on-primary: #222222;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-$color-border: #e3dfdb;
-$color-placeholder: #d9d9d9;
-$color-star: #b05f22;
-$color-arrow: #333333;
-$color-danger: #c0392b;
-$color-btn-secondary: $color-primary-soft;
+body {
+  margin: 0;
+  font-family: $font-main;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $color-text-main;
+  background-color: $color-bg-main;
+}
 
-$radius-pill: 999px;
-$radius-card: 20px;
-$radius-field: 14px;
-$radius-small: 10px;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
 
-$font-main: "Nunito", "Segoe UI", Arial, sans-serif;
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
