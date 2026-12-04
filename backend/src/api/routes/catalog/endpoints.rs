@@ -1,16 +1,11 @@
 ﻿use crate::app_state::AppState;
+use crate::services::catalog::filters::ProductParams;
 use axum::{
     Json,
     extract::{Path, Query, State},
     http::StatusCode,
     response::IntoResponse,
 };
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-pub struct ProductParams {
-    pub search: Option<String>,
-}
 
 pub async fn list_products_handler(
     State(state): State<AppState>,
@@ -22,7 +17,7 @@ pub async fn list_products_handler(
         }
     }
 
-    match state.catalog_service.list_products().await {
+    match state.catalog_service.list_products(params).await {
         Ok(products) => (StatusCode::OK, Json(products)).into_response(),
         Err(err) => {
             eprintln!("Database error fetching product list: {:?}", err);
