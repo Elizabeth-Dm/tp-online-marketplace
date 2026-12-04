@@ -1,0 +1,35 @@
+﻿@use "../../styles/variables" as *;
+
+.icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: $color-placeholder;
+  color: $color-text-main;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+
+  &:hover {
+    background-color: $color-primary-soft-hover;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: none;
+  }
+
+  &--active {
+    background-color: $color-primary-soft;
+    color: $color-accent-text;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+﻿.question-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

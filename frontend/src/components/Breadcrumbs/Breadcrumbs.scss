@@ -1,0 +1,22 @@
+﻿@use "../../styles/variables" as *;
+
+.breadcrumbs {
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    font-size: 11px;
+    color: $color-text-muted;
+  }
+
+  &__item + &__item::before {
+    content: "/";
+    margin-right: 6px;
+  }
+}

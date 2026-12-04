@@ -1,23 +1,44 @@
 ﻿export interface Review {
   id: number;
   author: string;
-  rating: number; // от 1 до 5
+  rating: number;
   text: string;
+}
+
+export interface Question {
+  id: number;
+  author: string;
+  text: string;
+  answer: string;
 }
 
 export interface ProductCardData {
   id: number;
   name: string;
   price: number;
+  bidsCount: number;
+  endsInSeconds: number;
+  seller: string;
+  breadcrumbs: string[];
+  description: string[];
   images: string[];
   reviews: Review[];
+  questions: Question[];
 }
 
 export const productCard: ProductCardData = {
   id: 1,
-  name: 'Фигурка сувенирная "Краб"',
+  name: "Фигурка сувенирная «Краб»",
   price: 4293,
-  // пустые строки = серые плейсхолдеры, пока нет картинок
+  bidsCount: 12,
+  endsInSeconds: 8076,
+  seller: "Томские сувениры",
+  breadcrumbs: ["Каталог", "Коллекционки", "Фигурка сувенирная «Краб»"],
+  description: [
+    "Сувенирная фигурка краба из керамики, ручная роспись.",
+    "Размер 12×9 см, вес 240 г. Состояние: новое.",
+    "Доставка по России, отправка в течение 2 дней.",
+  ],
   images: ["", "", ""],
   reviews: [
     {
@@ -30,7 +51,21 @@ export const productCard: ProductCardData = {
       id: 2,
       author: "Евгений Ж.",
       rating: 1,
-      text: "Пришла разбитая",
+      text: "Хотел поставить рядом со статуэткой удава, но краб клешнями столкнул её с полки",
+    },
+  ],
+  questions: [
+    {
+      id: 1,
+      author: "Иван И.",
+      text: "Есть ли гарантия на роспись?",
+      answer: "роспись стойкая, гарантия 14 дней.",
+    },
+    {
+      id: 2,
+      author: "Ольга С.",
+      text: "Можно ли забрать самовывозом?",
+      answer: "да, в Томске по договорённости.",
     },
   ],
 };
