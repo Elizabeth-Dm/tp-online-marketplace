@@ -1,8 +1,10 @@
-import { useState } from "preact/hooks"; 
+import { useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { products } from "../data/products";
 import "./BasketPage.scss";
+
+const formatPrice = (n: number) => `${n.toLocaleString("ru-RU")} ₽`;
 
 export function BasketPage(_props: { path?: string }) {
   const [basketProducts, setBasketProducts] = useState(products);
@@ -38,110 +40,75 @@ export function BasketPage(_props: { path?: string }) {
       <Header />
 
       <main class="basket">
-        <div class="basket__heading">
-          <div>
-            <h1 class="basket__title">Корзина</h1>
-            <p class="basket__subtitle">
-              Товары, которые вы выбрали
-            </p>
-          </div>
-
-          <span class="basket__count">
-            {totalQuantity} товара
-          </span>
-        </div>
+        <h1 class="basket__title">Корзина</h1>
 
         <div class="basket__content">
           <section class="basket__products">
             {basketProducts.map((product) => (
               <article class="basket-item" key={product.id}>
-                <div class="basket-item__image">
-                  <button
-                    class="basket-item__favorite"
-                    type="button"
-                    aria-label="Избранное"
-                  >
-                    ♡
-                  </button>
-                </div>
+                <div class="basket-item__image"></div>
 
                 <div class="basket-item__info">
-                  <h2 class="basket-item__name">
-                    {product.name}
-                  </h2>
+                  <h2 class="basket-item__name">{product.name}</h2>
+                  <p class="basket-item__description">{product.description}</p>
 
-                  <p class="basket-item__description">
-                    {product.description}
-                  </p>
+                  <div class="basket-item__actions">
+                    <div class="basket-item__quantity-control">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(product.id, -1)}
+                        disabled={product.quantity <= 1}
+                      >
+                        −
+                      </button>
+                      <span>{product.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(product.id, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
 
-                  <span class="basket-item__price">
-                    {product.price}₽
-                  </span>
-                </div>
-
-                <div class="basket-item__actions">
-                  <div class="basket-item__quantity-control">
-                    <button 
-                      type="button" 
-                      onClick={() => updateQuantity(product.id, -1)}
-                      disabled={product.quantity <= 1}
+                    <button
+                      class="basket-item__remove"
+                      type="button"
+                      onClick={() => removeItem(product.id)}
                     >
-                      −
-                    </button>
-                    <span>{product.quantity}</span>
-                    <button 
-                      type="button" 
-                      onClick={() => updateQuantity(product.id, 1)}
-                    >
-                      +
+                      Удалить
                     </button>
                   </div>
-
-                  <button
-                    class="basket-item__remove"
-                    type="button"
-                    onClick={() => removeItem(product.id)}
-                  >
-                    Удалить
-                  </button>
                 </div>
+
+                <span class="basket-item__price">
+                  {formatPrice(product.price * product.quantity)}
+                </span>
               </article>
             ))}
           </section>
 
           <aside class="basket-summary">
-            <h2 class="basket-summary__title">
-              Ваш заказ
-            </h2>
+            <h2 class="basket-summary__title">Ваш заказ</h2>
 
             <div class="basket-summary__row">
-              <span>Количество товаров</span>
-              <span>{totalQuantity} шт.</span>
+              <span>Товары ({totalQuantity})</span>
+              <b>{formatPrice(total)}</b>
             </div>
-
             <div class="basket-summary__row">
-              <span>Стоимость товаров</span>
-              <span>{total}₽</span>
+              <span>Доставка</span>
+              <span>Завтра</span>
             </div>
 
             <div class="basket-summary__divider" />
 
             <div class="basket-summary__total">
               <span>Итого</span>
-              <span>{total}₽</span>
+              <b>{formatPrice(total)}</b>
             </div>
 
-            <Button
-              type="button"
-              variant="primary"
-              class="basket-summary__button"
-            >
+            <Button type="button" class="basket-summary__button">
               Оформить заказ
             </Button>
-
-            <p class="basket-summary__note">
-              Доставка рассчитывается отдельно
-            </p>
           </aside>
         </div>
       </main>
