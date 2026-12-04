@@ -1,8 +1,7 @@
-export interface Product {
+import type { DefaultProductData } from "../../types.gen";
+
+export interface Product extends DefaultProductData {
   id: number;
-  name: string;
-  description: string;
-  price: number;
   quantity: number;
   image: string;
 }
@@ -15,6 +14,14 @@ export const products: Product[] = [
     price: 123,
     quantity: 1,
     image: "",
+    kind: "collectible",
+    photos: [],
+    questions: [],
+    sellerAvatarUrl: "",
+    sellerName: "",
+    status: "active",
+    rating: 0,
+    reviewsCount: 0,
   },
   {
     id: 2,
@@ -23,6 +30,14 @@ export const products: Product[] = [
     price: 250,
     quantity: 1,
     image: "",
+    kind: "collectible",
+    photos: [],
+    questions: [],
+    sellerAvatarUrl: "",
+    sellerName: "",
+    status: "active",
+    rating: 0,
+    reviewsCount: 0,
   },
   {
     id: 3,
@@ -31,5 +46,13 @@ export const products: Product[] = [
     price: 180,
     quantity: 2,
     image: "",
+    kind: "collectible",
+    photos: [],
+    questions: [],
+    sellerAvatarUrl: "",
+    sellerName: "",
+    status: "active",
+    rating: 0,
+    reviewsCount: 0,
   },
 ];

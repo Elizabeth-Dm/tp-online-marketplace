@@ -1,0 +1,125 @@
+import { useState, useEffect } from "preact/hooks";
+import { Header } from "../components/Header/Header";
+import { AccountMenu } from "../components/AccountMenu/AccountMenu";
+import { Button } from "../components/Button/Button";
+import { getOrders } from "../api/methods/orders";
+import type { OrderData, OrderStatus } from "../../types.gen";
+import "./OrdersPage.scss";
+
+const statusLabels: Record<OrderStatus, string> = {
+  awaitPayment: "Ожидает оплаты",
+  awaitShipment: "Ожидает отправки",
+  delivering: "В пути",
+  complete: "Получен",
+};
+
+export function OrdersPage(_props: { path?: string }) {
+  const [ordersList, setOrdersList] = useState<OrderData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState<OrderStatus | "all">("all");
+
+  useEffect(() => {
+    getOrders().then((data) => {
+      setOrdersList(data);
+      setIsLoading(false);
+    });
+  }, []);
+
+  const filteredOrders =
+    activeFilter === "all"
+      ? ordersList
+      : ordersList.filter((o) => o.status === activeFilter);
+
+  return (
+    <div class="orders-page">
+      <Header />
+
+      <main class="orders">
+        <div class="orders__layout">
+          <AccountMenu activeItem="orders" />
+
+          <div class="orders__content">
+            <h1 class="orders__title">Мои заказы</h1>
+
+            <div class="orders__filters">
+              <button
+                class={`orders__filter ${activeFilter === "all" ? "orders__filter--active" : ""}`}
+                onClick={() => setActiveFilter("all")}
+              >
+                Все
+              </button>
+              <button
+                class={`orders__filter ${activeFilter === "awaitPayment" ? "orders__filter--active" : ""}`}
+                onClick={() => setActiveFilter("awaitPayment")}
+              >
+                Ожидают оплаты
+              </button>
+              <button
+                class={`orders__filter ${activeFilter === "delivering" ? "orders__filter--active" : ""}`}
+                onClick={() => setActiveFilter("delivering")}
+              >
+                В пути
+              </button>
+              <button
+                class={`orders__filter ${activeFilter === "complete" ? "orders__filter--active" : ""}`}
+                onClick={() => setActiveFilter("complete")}
+              >
+                Получены
+              </button>
+            </div>
+
+            <div class="orders__list">
+              {isLoading ? (
+                <div class="orders__message">Загрузка заказов...</div>
+              ) : filteredOrders.length === 0 ? (
+                <div class="orders__message">В этой категории пока нет заказов</div>
+              ) : (
+                filteredOrders.map((order) => (
+                  <article class="order-card" key={order.id}>
+                    <div class="order-card__top">
+                      <div class="order-card__image"></div>
+                      
+                      <div class="order-card__info">
+                        <h2 class="order-card__name">
+                            {order.productName}
+                        </h2>
+                        <p class="order-card__details">
+                            Заказ №{order.id} · {order.sellerName}
+                        </p>
+                        <span class={`order-card__status order-card__status--${order.status}`}>
+                          {statusLabels[order.status]}
+                        </span>
+                      </div>
+
+                      <div class="order-card__price">
+                        {order.productPrice} ₽
+                      </div>
+                    </div>
+
+                    <div class="order-card__bottom">
+                      <span class="order-card__status-text">
+                        {statusLabels[order.status]}
+                      </span>
+                      
+                      <div class="order-card__actions">
+                        {order.status === "awaitPayment" && (
+                          <Button variant="primary">Оплатить</Button>
+                        )}
+                        {order.status === "delivering" && (
+                          <Button variant="primary">Подтвердить получение</Button>
+                        )}
+                        {order.status === "complete" && (
+                          <Button variant="secondary">Оставить отзыв</Button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
