@@ -22,12 +22,8 @@ function App() {
   if (path === "/account/orders") return <OrdersPage />;
   if (path === "/payment") return <PaymentPage />;
   if (path === "/success") return <SuccessPage />;
-<<<<<<< HEAD
-
-=======
   if (path === "/account/favorites") return <FavoritesPage />;
   
->>>>>>> feat/selected
   return <NotFoundPage />;
 }
 
