@@ -57,7 +57,11 @@ export function Header() {
             </svg>
           </button>
 
-          <button class="header__icon-btn" aria-label="Избранное">
+          <button 
+            class="header__icon-btn" 
+            aria-label="Избранное"
+            onClick={() => (window.location.href = "/account/favorites")}
+          >
             <svg
               width="28"
               height="28"

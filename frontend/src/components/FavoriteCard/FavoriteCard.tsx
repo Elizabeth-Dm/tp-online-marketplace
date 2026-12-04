@@ -59,7 +59,13 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
         <div class="fav-card__price">{price} ₽</div>
         
         <div class="fav-card__buttons">
-          <Button variant="primary" class="fav-card__btn-buy">Купить</Button>
+          <Button 
+            variant="primary" 
+            class="fav-card__btn-buy"
+            onClick={() => (window.location.href = "/checkout")}
+          >
+              Купить
+          </Button>
           <Button variant="secondary" class="fav-card__btn-offer">Предложить цену</Button>
         </div>
       </div>
