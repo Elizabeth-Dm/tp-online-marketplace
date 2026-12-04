@@ -1,6 +1,5 @@
 ﻿import { useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
-import { Stepper } from "../components/Stepper/Stepper";
 import { Card } from "../components/Card/Card";
 import { Field } from "../components/Field/Field";
 import { Textarea } from "../components/Textarea/Textarea";
@@ -20,8 +19,6 @@ export function CheckoutPage() {
       <Header />
 
       <main class="checkout-page__main">
-        <Stepper steps={["Доставка", "Оплата", "Готово"]} currentStep={1} />
-
         <div class="checkout-page__grid">
           <Card class="checkout-page__form">
             <h1 class="checkout-page__title">Оформление заказа</h1>
@@ -40,7 +37,7 @@ export function CheckoutPage() {
             />
 
             <div class="checkout-page__field-group">
-              <label class="checkout-page__label" for="courier-message">
+              <label class="checkout-page__label" htmlFor="courier-message">
                 Сообщение курьеру
               </label>
               <Textarea
@@ -97,7 +94,11 @@ export function CheckoutPage() {
               <span>{formatPrice(PRODUCT_PRICE + DELIVERY_PRICE)}</span>
             </div>
 
-            <Button block class="checkout-page__submit">
+            <Button 
+              block 
+              class="checkout-page__submit"
+              onClick={() => (window.location.href = "/payment")}
+            >
               Перейти к оплате
             </Button>
           </Card>
