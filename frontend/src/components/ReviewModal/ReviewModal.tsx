@@ -1,5 +1,7 @@
 import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
+import { Textarea } from "../Textarea/Textarea";
+import { sendReview } from "../../api/methods/reviews";
 import "./ReviewModal.scss";
 
 interface ReviewModalProps {
@@ -15,8 +17,18 @@ export function ReviewModal({ isOpen, onClose, productName, orderId }: ReviewMod
 
   if (!isOpen) return null;
 
-  const handleSubmit = () => {
-    console.log({ rating, comment, orderId });
+  const handleSubmit = async () => {
+    if (rating === 0) {
+      alert("Пожалуйста, поставьте оценку");
+      return;
+    }
+
+    await sendReview({
+      orderId,
+      rating,
+      comment,
+    });
+
     onClose();
     setRating(0);
     setComment("");
@@ -55,7 +67,7 @@ export function ReviewModal({ isOpen, onClose, productName, orderId }: ReviewMod
 
         <div class="review-modal__field">
           <span class="review-modal__label">Комментарий</span>
-          <textarea
+          <Textarea
             class="review-modal__textarea"
             placeholder="Расскажите о товаре и продавце"
             value={comment}
