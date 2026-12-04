@@ -45,7 +45,9 @@ export type OrderData = {
     id: number;
     phoneNumber: string;
     productId: number;
+    productName: string;
     productPrice: number;
+    sellerName: string;
     status: OrderStatus;
 };
 
