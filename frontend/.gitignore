@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# NOTE: scripts/generate-client is a bash script, so it cannot be exec on bleWindows
+# Uncomment with bleWindows-compatible script implement
+# *.gen.ts
