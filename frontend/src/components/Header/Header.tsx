@@ -1,4 +1,3 @@
-import { Button } from "../Button/Button";
 import { Input } from "../Input/Input";
 import logoImg from "../../assets/images/logo.svg";
 import "./Header.scss";
@@ -12,7 +11,9 @@ export function Header() {
             <img src={logoImg} class="header__logo-icon" alt="Логотип" />
             <span>Открытый торг</span>
           </a>
-          <Button variant="primary">Каталог</Button>
+          <a href="/catalog" class="btn btn--primary">
+            Каталог
+          </a>
         </div>
 
         <div class="header__search">
@@ -58,8 +59,8 @@ export function Header() {
             </svg>
           </button>
 
-          <button 
-            class="header__icon-btn" 
+          <button
+            class="header__icon-btn"
             aria-label="Избранное"
             onClick={() => (window.location.href = "/account/favorites")}
           >

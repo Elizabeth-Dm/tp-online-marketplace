@@ -8,25 +8,31 @@
   overflow: hidden;
   font-family: "Nunito", sans-serif;
 
-&__container {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 14px 40px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 24px;
-  background-color: $color-bg-white;
-  border-radius: 18px;
-  box-sizing: border-box;
-}
+  &__container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 14px 40px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 24px;
+    background-color: $color-bg-white;
+    border-radius: 18px;
+    box-sizing: border-box;
+  }
 
   &__left {
     display: flex;
     align-items: center;
     gap: 20px;
     flex-shrink: 0;
+
+    .btn {
+      font-size: 16px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
   }
 
   &__logo {
@@ -47,34 +53,34 @@
     }
   }
 
-&__search {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-
-  .header__search-input {
-    display: block;
+  &__search {
+    position: relative;
     width: 100%;
     min-width: 0;
-    height: 40px;
-    padding: 0 20px 0 48px;
-    border: none;
     box-sizing: border-box;
-    background-color: #f1f1f1;
-    box-shadow: none;
-    font-size: 16px;
 
-    &:hover {
+    .header__search-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 0 20px 0 48px;
+      border: none;
+      box-sizing: border-box;
+      background-color: #f1f1f1;
       box-shadow: none;
-      background-color: #ebebeb;
-    }
+      font-size: 16px;
 
-    &:focus {
-      box-shadow: 0 0 0 3px rgba($color-primary, 0.3);
+      &:hover {
+        box-shadow: none;
+        background-color: #ebebeb;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba($color-primary, 0.3);
+      }
     }
   }
-}
 
   &__search-icon {
     position: absolute;
@@ -85,13 +91,13 @@
     pointer-events: none;
   }
 
-&__right {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
 
     .btn {
       font-size: 16px;
