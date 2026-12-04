@@ -10,11 +10,13 @@ import { PaymentPage } from "./PaymentPage/PaymentPage";
 import { SuccessPage } from "./SuccessPage/SuccessPage";
 import { NotFoundPage } from "./NotFoundPage/NotFoundPage";
 import { FavoritesPage } from "./FavoritesPage/FavoritesPage";
+import { CatalogPage } from "./CatalogPage/CatalogPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
 
   if (path === "" || path === "/login") return <LoginPage />;
+  if (path === "/catalog") return <CatalogPage />;
   if (path === "/basket") return <BasketPage />;
   if (path === "/product") return <ProductPage />;
   if (path === "/account") return <AccountPage />;
@@ -23,7 +25,7 @@ function App() {
   if (path === "/payment") return <PaymentPage />;
   if (path === "/success") return <SuccessPage />;
   if (path === "/account/favorites") return <FavoritesPage />;
-  
+
   return <NotFoundPage />;
 }
 
