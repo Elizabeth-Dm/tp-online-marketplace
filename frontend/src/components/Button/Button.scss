@@ -2,21 +2,25 @@
 
 .btn {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  height: 44px;
   padding: 0 24px;
-  height: 40px;
   border: none;
   border-radius: $radius-pill;
-  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 
   &--primary {
     background-color: $color-primary;
-    color: #fff;
+    color: $color-text-on-primary;
 
     &:hover {
       background-color: $color-primary-hover;
@@ -31,13 +35,31 @@
   }
 
   &--secondary {
-    background-color: transparent;
+    background-color: $color-primary-soft;
     color: $color-text-main;
-    border: 1px solid $color-border;
 
     &:hover {
-      border-color: $color-primary;
-      color: $color-primary;
+      background-color: $color-primary-soft-hover;
     }
+  }
+
+  &--neutral {
+    background-color: $color-bg-field;
+    color: $color-text-main;
+
+    &:hover {
+      background-color: $color-bg-field-hover;
+    }
+  }
+
+  &--block {
+    width: 100%;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
   }
 }

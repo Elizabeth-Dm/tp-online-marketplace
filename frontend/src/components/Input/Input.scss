@@ -2,28 +2,28 @@
 
 .input {
   width: 100%;
+  min-width: 0;
   height: 44px;
   padding: 0 18px;
-  background: #fff;
-  border: 1px solid #2b2b2b;
+  background-color: $color-bg-field;
+  border: 1px solid transparent;
   border-radius: $radius-pill;
-  font-family: inherit;
   font-size: 14px;
   color: $color-text-main;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 
   &::placeholder {
-    color: #9b9b9b;
+    color: $color-text-muted;
+    opacity: 0.8;
   }
 
   &:hover {
-    border-color: $color-primary-hover;
-    box-shadow: 0 2px 8px rgba($color-primary, 0.25);
+    background-color: $color-bg-field-hover;
   }
 
   &:focus {
     border-color: $color-primary;
-    box-shadow: 0 0 0 3px rgba($color-primary, 0.3);
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.25);
   }
 }
