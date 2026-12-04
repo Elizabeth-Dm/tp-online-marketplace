@@ -1,5 +1,6 @@
 import { Button } from "../Button/Button";
 import { Input } from "../Input/Input";
+import logoImg from "../../assets/images/logo.svg";
 import "./Header.scss";
 
 export function Header() {
@@ -8,8 +9,8 @@ export function Header() {
       <div class="header__container">
         <div class="header__left">
           <a href="/" class="header__logo">
-            <div class="header__logo-icon"></div>
-            <span>Название</span>
+            <img src={logoImg} class="header__logo-icon" alt="Логотип" />
+            <span>Открытый торг</span>
           </a>
           <Button variant="primary">Каталог</Button>
         </div>
