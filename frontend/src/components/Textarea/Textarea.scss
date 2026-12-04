@@ -1,0 +1,26 @@
+﻿@use "../../styles/variables" as *;
+
+.textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 14px 18px;
+  background-color: $color-bg-field;
+  border: 1px solid transparent;
+  border-radius: $radius-field;
+  font-family: inherit;
+  font-size: 14px;
+  color: $color-text-main;
+  outline: none;
+  
+  resize: none; /* Запрещаем растягивание */
+  overflow-y: auto; /* Включаем вертикальный скролл, если текст не помещается */
+
+  &::placeholder {
+    color: $color-text-muted;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+    background-color: $color-bg-white;
+  }
+}

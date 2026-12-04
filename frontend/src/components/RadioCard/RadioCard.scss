@@ -1,0 +1,53 @@
+﻿@use "../../styles/variables" as *;
+
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: $color-bg-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-field;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+
+  &:has(.radio-card__input:checked) {
+    border-color: $color-primary;
+    background-color: $color-primary-soft;
+  }
+
+  &__input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  &__dot {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border: 2px solid $color-text-muted;
+    border-radius: 50%;
+  }
+
+  &__input:checked + &__dot {
+    border-color: $color-primary;
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      background-color: $color-primary;
+      border-radius: 50%;
+    }
+  }
+
+  &__label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
