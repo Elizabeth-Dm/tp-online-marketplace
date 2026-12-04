@@ -25,6 +25,9 @@ pub struct OrderData {
     pub delivery_date: DateTime<Utc>,
     pub delivered_date: Option<DateTime<Utc>>,
 
+    pub product_name: String,
+    pub seller_name: String,
+
     pub product_id: u64,
     pub product_price: u64,
     pub delivery_price: u64,
