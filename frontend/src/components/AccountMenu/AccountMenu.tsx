@@ -16,11 +16,6 @@ const menuItems = [
   { id: "orders", label: "Мои заказы", href: "/account/orders" },
   { id: "favorites", label: "Избранное", href: "/account/favorites" },
   { id: "basket", label: "Корзина", href: "/basket" },
-  {
-    id: "notifications",
-    label: "Уведомления",
-    href: "/account/notifications",
-  },
 ] as const;
 
 export function AccountMenu({ activeItem }: AccountMenuProps) {
