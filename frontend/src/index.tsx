@@ -5,6 +5,7 @@ import { BasketPage } from "./BasketPage/BasketPage";
 import { ProductPage } from "./ProductPage/ProductPage";
 import { AccountPage } from "./AccountPage/AccountPage";
 import { CheckoutPage } from "./CheckoutPage/CheckoutPage";
+import { PaymentPage } from "./PaymentPage/PaymentPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
@@ -13,6 +14,7 @@ function App() {
   if (path === "/product") return <ProductPage />;
   if (path === "/account") return <AccountPage />;
   if (path === "/checkout") return <CheckoutPage />;
+  if (path === "/payment") return <PaymentPage />;
   return <LoginPage />;
 }
 
