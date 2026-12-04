@@ -1,10 +1,15 @@
 use axum::Router;
-use backend::{api, app_state::AppState};
+use backend::{api, app_state::AppState, openapi::save_openapi, settings::Settings};
 use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() {
-    let app_state = AppState::new().await;
+    dotenvy::dotenv().expect("Failed to load .env");
+    let settings = Settings::new().unwrap();
+
+    save_openapi("../openapi.json");
+
+    let app_state = AppState::new(settings).await;
 
     let app = Router::new()
         .nest("/api", api::get_api_router())

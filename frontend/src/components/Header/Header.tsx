@@ -6,7 +6,6 @@ export function Header() {
   return (
     <header class="header">
       <div class="header__container">
-        {/* Левая часть */}
         <div class="header__left">
           <a href="/" class="header__logo">
             <div class="header__logo-icon"></div>
@@ -15,7 +14,6 @@ export function Header() {
           <Button variant="primary">Каталог</Button>
         </div>
 
-        {/* Поиск */}
         <div class="header__search">
           <svg
             class="header__search-icon"
@@ -34,13 +32,12 @@ export function Header() {
           <Input class="header__search-input" type="text" placeholder="Поиск" />
         </div>
 
-        {/* Правая часть */}
         <div class="header__right">
           <button
             class="header__icon-btn"
             aria-label="Корзина"
             onClick={() => (window.location.href = "/basket")}
-            >
+          >
             <svg
               width="28"
               height="28"
@@ -75,8 +72,7 @@ export function Header() {
             </svg>
           </button>
 
-          {/* Ссылка с теми же стилями, что и у Button */}
-          <a href="/login" class="btn btn--primary" onClick={() => (window.location.href = "/login")}>
+          <a href="/account" class="btn btn--primary">
             Пользователь
           </a>
         </div>

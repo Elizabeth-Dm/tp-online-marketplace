@@ -1,0 +1,183 @@
+@use "../styles/variables" as *;
+
+.account-page {
+  min-height: 100vh;
+  background-color: $color-bg-main;
+  font-family: $font-main;
+}
+
+.account {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px 5.5% 60px;
+  box-sizing: border-box;
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  background-color: $color-bg-white;
+  border-radius: $radius-card;
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 74px;
+    height: 74px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: $color-primary-soft;
+    color: $color-accent-text;
+    font-size: 32px;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__name {
+    margin: 0;
+    color: $color-text-main;
+    font-size: 21px;
+    font-weight: 600;
+  }
+
+  &__role {
+    padding: 5px 12px;
+    border-radius: $radius-pill;
+    background-color: $color-primary-soft;
+    color: $color-accent-text;
+    font-size: 12px;
+  }
+
+  &__edit {
+    padding: 12px 24px;
+    border: none;
+    border-radius: $radius-pill;
+    background-color: $color-primary-soft;
+    color: $color-text-main;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: $color-primary-soft-hover;
+    }
+  }
+}
+
+.account-details {
+  padding: 28px;
+  background-color: $color-bg-white;
+  border-radius: $radius-card;
+
+  &__title {
+    margin: 0 0 20px;
+    color: $color-text-main;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid $color-border;
+    font-size: 14px;
+
+    span {
+      color: $color-text-muted;
+    }
+
+    strong {
+      color: $color-text-main;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+@media (max-width: 800px) {
+  .account {
+    padding: 20px;
+
+    &__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .account-menu {
+    &__nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .account {
+    padding: 14px;
+  }
+
+  .account-profile {
+    padding: 16px;
+
+    &__avatar {
+      width: 54px;
+      height: 54px;
+      font-size: 24px;
+    }
+
+    &__name {
+      font-size: 17px;
+    }
+
+    &__edit {
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+  }
+
+  .account-details {
+    padding: 18px;
+
+    &__row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+}

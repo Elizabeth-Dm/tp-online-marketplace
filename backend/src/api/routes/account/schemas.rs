@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::schemas::account::AccountData;
+use crate::schemas::account::ProfileData;
 
 #[derive(Deserialize)]
 #[serde(rename = "camelCase")]
@@ -13,6 +13,6 @@ pub struct AuthData {
 #[derive(Serialize)]
 #[serde(rename = "camelCase")]
 pub struct SuccessAuthData {
-    pub account: AccountData,
+    pub profile: ProfileData,
     pub access_token: Uuid,
 }

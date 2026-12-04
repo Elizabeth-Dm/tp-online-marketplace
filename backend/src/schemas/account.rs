@@ -1,19 +1,31 @@
 use serde::Serialize;
+use utoipa::ToSchema;
 
-#[derive(Serialize)]
-#[serde(rename = "camelCase")]
+#[derive(ToSchema, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum AccountKind {
     Admin,
     Seller,
-    Byuer,
+    Buyer,
 }
 
-#[derive(Serialize)]
-#[serde(rename = "camelCase")]
-pub struct AccountData {
+#[derive(ToSchema, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileData {
     pub user_id: i64,
     pub kind: AccountKind,
 
-    pub first_name: &'static str,
-    pub last_name: &'static str,
+    pub first_name: String,
+    pub last_name: String,
+}
+
+#[derive(ToSchema, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountData {
+    #[serde(flatten)]
+    pub profile: ProfileData,
+
+    pub email: String,
+    pub address: String,
+    pub phone_number: String,
 }
