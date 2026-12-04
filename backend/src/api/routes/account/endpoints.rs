@@ -7,13 +7,13 @@ use crate::{
 };
 
 async fn _auth(state: State<AppState>, Json(json): Json<AuthData>) -> impl IntoResponse {
-    let Ok(account_data) = auth_user(&json.login, &json.password, &state.db).await else {
+    let Ok(profile_data) = auth_user(&json.login, &json.password, &state.db).await else {
         return (StatusCode::BAD_REQUEST, "Invalid credentials").into_response();
     };
 
     let body = Json(SuccessAuthData {
-        access_token: create_access_token(account_data.user_id).await,
-        account: account_data,
+        access_token: create_access_token(profile_data.user_id).await,
+        profile: profile_data,
     });
     (StatusCode::OK, body).into_response()
 }

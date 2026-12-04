@@ -3,7 +3,7 @@
 use sqlx::PgPool;
 
 use crate::{
-    schemas::account::{AccountData, AccountKind},
+    schemas::account::{AccountKind, ProfileData},
     services::auth::{errors::AuthError, password::check_password_hash},
 };
 
@@ -33,7 +33,7 @@ pub async fn auth_user(
     login: &str,
     password: &str,
     pool: &PgPool,
-) -> Result<AccountData, AuthError> {
+) -> Result<ProfileData, AuthError> {
     let row = sqlx::query_as::<_, AccountRow>(
         r#"SELECT id, first_name, last_name, kind, password_hash FROM accounts WHERE login = $1"#,
     )
@@ -50,7 +50,7 @@ pub async fn auth_user(
     let account_kind =
         AccountKind::from_str(&row.kind).map_err(|_| AuthError::SomethingWentWrong)?;
 
-    Ok(AccountData {
+    Ok(ProfileData {
         user_id: row.id,
         kind: account_kind,
         first_name: row.first_name,
