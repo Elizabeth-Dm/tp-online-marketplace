@@ -1,10 +1,27 @@
+import { useState } from "preact/hooks"; 
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { products } from "../data/products";
 import "./BasketPage.scss";
 
 export function BasketPage(_props: { path?: string }) {
-  const basketProducts = products;
+  const [basketProducts, setBasketProducts] = useState(products);
+
+  const updateQuantity = (id: number, delta: number) => {
+    setBasketProducts((prev) =>
+      prev.map((item) => {
+        if (item.id === id) {
+          const newQuantity = item.quantity + delta;
+          return { ...item, quantity: Math.max(1, newQuantity) };
+        }
+        return item;
+      })
+    );
+  };
+
+  const removeItem = (id: number) => {
+    setBasketProducts((prev) => prev.filter((item) => item.id !== id));
+  };
 
   const total = basketProducts.reduce(
     (sum, product) => sum + product.price * product.quantity,
@@ -63,13 +80,27 @@ export function BasketPage(_props: { path?: string }) {
                 </div>
 
                 <div class="basket-item__actions">
-                  <span class="basket-item__quantity">
-                    Количество: {product.quantity}
-                  </span>
+                  <div class="basket-item__quantity-control">
+                    <button 
+                      type="button" 
+                      onClick={() => updateQuantity(product.id, -1)}
+                      disabled={product.quantity <= 1}
+                    >
+                      −
+                    </button>
+                    <span>{product.quantity}</span>
+                    <button 
+                      type="button" 
+                      onClick={() => updateQuantity(product.id, 1)}
+                    >
+                      +
+                    </button>
+                  </div>
 
                   <button
                     class="basket-item__remove"
                     type="button"
+                    onClick={() => removeItem(product.id)}
                   >
                     Удалить
                   </button>

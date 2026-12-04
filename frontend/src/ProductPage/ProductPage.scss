@@ -13,6 +13,7 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: 40px 24px 60px;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 540px) minmax(0, 400px) 170px;
   justify-content: center;
@@ -129,21 +130,19 @@
 
   &__thumb {
     flex: 1;
+    min-width: 0;
     padding: 0;
     border: 2px solid transparent;
     border-radius: 18px;
     background-color: $color-placeholder;
     overflow: hidden;
     cursor: pointer;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, flex 0.2s;
 
-    // первое превью в макете вдвое шире остальных
-    &:first-child {
-      flex: 2;
-    }
 
     &.is-active {
       border-color: $color-primary;
+      flex: 2;
     }
 
     img {
