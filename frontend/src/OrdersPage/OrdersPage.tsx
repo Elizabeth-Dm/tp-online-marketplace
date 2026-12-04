@@ -2,6 +2,7 @@ import { useState, useEffect } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
+import { ReviewModal } from "../components/ReviewModal/ReviewModal";
 import { getOrders } from "../api/methods/orders";
 import type { OrderData, OrderStatus } from "../../types.gen";
 import "./OrdersPage.scss";
@@ -17,6 +18,8 @@ export function OrdersPage(_props: { path?: string }) {
   const [ordersList, setOrdersList] = useState<OrderData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<OrderStatus | "all">("all");
+  
+  const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
 
   useEffect(() => {
     getOrders().then((data) => {
@@ -81,10 +84,10 @@ export function OrdersPage(_props: { path?: string }) {
                       
                       <div class="order-card__info">
                         <h2 class="order-card__name">
-                            {order.productName}
+                          {order.productName}
                         </h2>
                         <p class="order-card__details">
-                            Заказ №{order.id} · {order.sellerName}
+                          Заказ №{order.id} · {order.sellerName}
                         </p>
                         <span class={`order-card__status order-card__status--${order.status}`}>
                           {statusLabels[order.status]}
@@ -103,18 +106,18 @@ export function OrdersPage(_props: { path?: string }) {
                       
                       <div class="order-card__actions">
                         {order.status === "awaitPayment" && (
-                          <Button 
-                            variant="primary"
-                            onClick={() => (window.location.href = "/payment")}
-                          >
-                            Оплатить
-                          </Button>
+                          <Button variant="primary">Оплатить</Button>
                         )}
                         {order.status === "delivering" && (
                           <Button variant="primary">Подтвердить получение</Button>
                         )}
                         {order.status === "complete" && (
-                          <Button variant="secondary">Оставить отзыв</Button>
+                          <Button 
+                            variant="secondary" 
+                            onClick={() => setSelectedOrder(order)}
+                          >
+                            Оставить отзыв
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -125,6 +128,13 @@ export function OrdersPage(_props: { path?: string }) {
           </div>
         </div>
       </main>
+
+      <ReviewModal 
+        isOpen={selectedOrder !== null}
+        onClose={() => setSelectedOrder(null)}
+        productName={selectedOrder?.productName || ""}
+        orderId={selectedOrder?.id || 0}
+      />
     </div>
   );
 }
