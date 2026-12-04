@@ -10,13 +10,14 @@
   &__container {
     width: 100%;
     max-width: 1600px;
-    margin: auto;
+    margin: 0 auto;
     padding: 14px 40px;
     display: flex;
     align-items: center;
-    gap: 48px;
+    gap: 24px;
     background-color: $color-bg-white;
     border-radius: 18px;
+    box-sizing: border-box;
   }
 
   &__left {
@@ -44,7 +45,8 @@
 
   &__search {
     position: relative;
-    flex: 0 1 520px;
+    flex: 1;
+    min-width: 50px;
 
     // Переопределяем стили Input под поиск из макета
     .header__search-input {
