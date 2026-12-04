@@ -5,6 +5,9 @@ import { Button } from "../components/Button/Button";
 import { ReviewModal } from "../components/ReviewModal/ReviewModal";
 import { getOrders } from "../api/methods/orders";
 import type { OrderData, OrderStatus } from "../../types.gen";
+import duckImg from "../assets/images/Уточка.svg";
+import candlestickImg from "../assets/images/Подсвечник.svg";
+import coinsImg from "../assets/images/Монеты.svg";
 import "./OrdersPage.scss";
 
 const statusLabels: Record<OrderStatus, string> = {
@@ -14,11 +17,16 @@ const statusLabels: Record<OrderStatus, string> = {
   complete: "Получен",
 };
 
+const productImages: Record<number, string> = {
+  1: duckImg,
+  2: candlestickImg,
+  3: coinsImg,
+};
+
 export function OrdersPage(_props: { path?: string }) {
   const [ordersList, setOrdersList] = useState<OrderData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<OrderStatus | "all">("all");
-  
   const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
 
   useEffect(() => {
@@ -80,7 +88,12 @@ export function OrdersPage(_props: { path?: string }) {
                 filteredOrders.map((order) => (
                   <article class="order-card" key={order.id}>
                     <div class="order-card__top">
-                      <div class="order-card__image"></div>
+                      <div 
+                        class="order-card__image"
+                        style={{ 
+                          backgroundImage: productImages[order.productId] ? `url(${productImages[order.productId]})` : "none" 
+                        }}
+                      ></div>
                       
                       <div class="order-card__info">
                         <h2 class="order-card__name">

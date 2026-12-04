@@ -1,4 +1,7 @@
 import type { OrderData } from "../../types.gen";
+import coinsImg from "../assets/images/Монеты.svg";
+import candlestickImg from "../assets/images/Подсвечник.svg";
+import duckImg from "../assets/images/Уточка.svg";
 
 export const orders: OrderData[] = [
   {

@@ -1,11 +1,14 @@
 import type { ProductData } from "../../types.gen";
+import crabImg from "../assets/images/краб.svg";
+import memeImg from "../assets/images/мем.svg";
+import boaImg from "../assets/images/Удав.svg";
 
 export const favorites: ProductData[] = [
   {
     name: "Фигурка сувенирная «Краб»",
     description: "Коллекционная фигурка",
     kind: "collectible",
-    photos: [],
+    photos: [crabImg],
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Продавец",
@@ -19,7 +22,7 @@ export const favorites: ProductData[] = [
     name: "Фигурки итальянские мемы",
     description: "Коллекционная фигурка",
     kind: "collectible",
-    photos: [],
+    photos: [memeImg],
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Продавец",
@@ -33,7 +36,7 @@ export const favorites: ProductData[] = [
     name: "Статуэтка «Удав»",
     description: "Коллекционная фигурка",
     kind: "collectible",
-    photos: [],
+    photos: [boaImg],
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Продавец",

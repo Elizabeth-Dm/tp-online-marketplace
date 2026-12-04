@@ -1,4 +1,7 @@
 import type { DefaultProductData } from "../../types.gen";
+import krokImg from "../assets/images/крок.svg";
+import memeImg from "../assets/images/мем.svg";
+import tralImg from "../assets/images/трал.svg";
 
 export interface Product extends DefaultProductData {
   id: number;
@@ -13,7 +16,7 @@ export const products: Product[] = [
     description: "Коллекционная фигурка",
     price: 123,
     quantity: 1,
-    image: "",
+    image: memeImg,
     kind: "collectible",
     photos: [],
     questions: [],
@@ -29,7 +32,7 @@ export const products: Product[] = [
     description: "Коллекционная фигурка",
     price: 250,
     quantity: 1,
-    image: "",
+    image: krokImg,
     kind: "collectible",
     photos: [],
     questions: [],
@@ -45,7 +48,7 @@ export const products: Product[] = [
     description: "Коллекционная фигурка",
     price: 180,
     quantity: 2,
-    image: "",
+    image: tralImg,
     kind: "collectible",
     photos: [],
     questions: [],

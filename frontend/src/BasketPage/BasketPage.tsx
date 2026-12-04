@@ -60,7 +60,12 @@ export function BasketPage(_props: { path?: string }) {
               <section class="basket__products">
                 {basketProducts.map((product) => (
                   <article class="basket-item" key={product.id}>
-                    <div class="basket-item__image">
+                    <div 
+                      class="basket-item__image"
+                      style={{ 
+                        backgroundImage: product.image ? `url(${product.image})` : "none" 
+                      }}
+                    >
                       <button
                         class="basket-item__favorite"
                         type="button"
@@ -140,7 +145,6 @@ export function BasketPage(_props: { path?: string }) {
                   type="button"
                   variant="primary"
                   class="basket-summary__button"
-                  onClick={() => (window.location.href = "/checkout")}
                 >
                   Оформить заказ
                 </Button>

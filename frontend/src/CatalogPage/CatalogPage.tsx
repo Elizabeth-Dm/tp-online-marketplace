@@ -3,6 +3,12 @@ import type { ProductData, ProductKind } from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { FavoriteCard } from "../components/FavoriteCard/FavoriteCard";
+import crabImg from "../assets/images/краб.svg";
+import figurineImg from "../assets/images/Фигурка.svg";
+import memeImg from "../assets/images/мем.svg";
+import lampImg from "../assets/images/Краб в подводжвном мире.svg";
+import pawsImg from "../assets/images/Лапы.svg";
+import setImg from "../assets/images/Набор.svg";
 import "./CatalogPage.scss";
 
 type CategoryFilter = "all" | ProductKind;
@@ -24,7 +30,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [crabImg],
     type: "auction",
     auctionEndDate: new Date(Date.now() + 2 * 24 * 3600_000 + 14 * 3600_000).toISOString(),
     bidsCount: 12,
@@ -38,7 +44,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [memeImg],
     type: "auction",
     auctionEndDate: new Date(Date.now() + 18 * 3600_000).toISOString(),
     bidsCount: 3,
@@ -52,7 +58,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [figurineImg],
     type: "default",
     price: 2150,
     rating: 4.5,
@@ -66,7 +72,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [pawsImg],
     type: "default",
     price: 3890,
     rating: 4.8,
@@ -80,7 +86,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [setImg],
     type: "auction",
     auctionEndDate: new Date(Date.now() + 4 * 24 * 3600_000 + 5 * 3600_000).toISOString(),
     bidsCount: 7,
@@ -94,7 +100,7 @@ const mockProducts: ProductData[] = [
     questions: [],
     sellerAvatarUrl: "",
     sellerName: "Томские сувениры",
-    photos: [],
+    photos: [lampImg],
     type: "default",
     price: 890,
     rating: 4.6,
