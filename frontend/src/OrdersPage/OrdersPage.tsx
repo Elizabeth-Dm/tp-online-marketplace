@@ -103,7 +103,12 @@ export function OrdersPage(_props: { path?: string }) {
                       
                       <div class="order-card__actions">
                         {order.status === "awaitPayment" && (
-                          <Button variant="primary">Оплатить</Button>
+                          <Button 
+                            variant="primary"
+                            onClick={() => (window.location.href = "/payment")}
+                          >
+                            Оплатить
+                          </Button>
                         )}
                         {order.status === "delivering" && (
                           <Button variant="primary">Подтвердить получение</Button>
