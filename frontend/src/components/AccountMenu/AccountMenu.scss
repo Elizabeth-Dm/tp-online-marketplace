@@ -1,0 +1,59 @@
+@use "../../styles/variables" as *;
+
+.account-menu {
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background-color: $color-bg-white;
+  border-radius: $radius-card;
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: $radius-field;
+    color: $color-text-main;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: $color-bg-muted;
+    }
+
+    &--active {
+      background-color: $color-primary;
+      font-weight: 600;
+
+      &:hover {
+        background-color: $color-primary-hover;
+      }
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    margin: 20px 0;
+    background-color: $color-border;
+  }
+
+  &__logout {
+    display: block;
+    padding: 12px 16px;
+    color: $color-danger;
+    font-size: 15px;
+    text-decoration: none;
+
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+}

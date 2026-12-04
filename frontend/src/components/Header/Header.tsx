@@ -72,11 +72,7 @@ export function Header() {
             </svg>
           </button>
 
-          <a
-            href="/login"
-            class="btn btn--primary"
-            onClick={() => (window.location.href = "/login")}
-          >
+          <a href="/account" class="btn btn--primary">
             Пользователь
           </a>
         </div>
