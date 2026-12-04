@@ -43,7 +43,11 @@ export function PaymentPage() {
             </div>
           </div>
 
-          <Button block class="payment-page__submit">
+          <Button 
+            block 
+            class="payment-page__submit"
+            onClick={() => (window.location.href = "/success")}
+          >
             Оплатить {formatPrice(TOTAL_PRICE)}
           </Button>
         </Card>
