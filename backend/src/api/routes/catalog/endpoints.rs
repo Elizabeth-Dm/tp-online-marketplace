@@ -1,28 +1,19 @@
-﻿use crate::services::catalog::CatalogService;
+﻿use crate::app_state::AppState;
 use axum::{
-    Json, Router,
+    Json,
     extract::{Path, Query, State},
     http::StatusCode,
     response::IntoResponse,
-    routing::get,
 };
 use serde::Deserialize;
-use std::sync::Arc;
 
 #[derive(Deserialize)]
 pub struct ProductParams {
     pub search: Option<String>,
 }
 
-pub fn router(service: Arc<CatalogService>) -> Router {
-    Router::new()
-        .route("/products", get(list_products_handler))
-        .route("/products/:id", get(get_product_handler))
-        .with_state(service)
-}
-
-async fn list_products_handler(
-    State(service): State<Arc<CatalogService>>,
+pub async fn list_products_handler(
+    State(state): State<AppState>,
     Query(params): Query<ProductParams>,
 ) -> impl IntoResponse {
     if let Some(ref search_term) = params.search {
@@ -31,7 +22,7 @@ async fn list_products_handler(
         }
     }
 
-    match service.list_products().await {
+    match state.catalog_service.list_products().await {
         Ok(products) => (StatusCode::OK, Json(products)).into_response(),
         Err(err) => {
             eprintln!("Database error fetching product list: {:?}", err);
@@ -40,11 +31,11 @@ async fn list_products_handler(
     }
 }
 
-async fn get_product_handler(
-    State(service): State<Arc<CatalogService>>,
+pub async fn get_product_handler(
+    State(state): State<AppState>,
     Path(id): Path<i64>,
 ) -> impl IntoResponse {
-    match service.get_product_by_id(id).await {
+    match state.catalog_service.get_product_by_id(id).await {
         Ok(Some(product)) => (StatusCode::OK, Json(product)).into_response(),
         Ok(None) => (StatusCode::NOT_FOUND, "Product not found").into_response(),
         Err(err) => {
