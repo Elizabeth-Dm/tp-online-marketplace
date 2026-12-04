@@ -1,4 +1,5 @@
-﻿@use "../styles/variables" as *;
+﻿@use "sass:color";
+@use "../styles/variables" as *;
 
 .product-page {
   min-height: 100vh;
@@ -57,7 +58,7 @@
       color: $color-text-main;
 
       &:hover {
-        background-color: darken($color-btn-secondary, 6%);
+        background-color: color.adjust($color-btn-secondary, $lightness: -6%);
         color: $color-text-main;
       }
     }
@@ -107,7 +108,7 @@
     transition: background-color 0.2s;
 
     &:hover {
-      background-color: darken($color-arrow, 10%);
+      background-color: color.adjust($color-arrow, $lightness: -10%);
     }
 
     &--prev {
