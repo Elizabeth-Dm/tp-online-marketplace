@@ -1,0 +1,29 @@
+﻿@use "../../styles/variables" as *;
+
+.question-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background-color: $color-bg-muted;
+  border-radius: $radius-field;
+
+  &__author {
+    font-size: 11px;
+    color: $color-text-muted;
+  }
+
+  &__text {
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: break-word;
+  }
+
+  &__answer {
+    padding-left: 10px;
+    border-left: 3px solid $color-primary;
+    font-size: 11px;
+    color: $color-text-muted;
+    overflow-wrap: break-word;
+  }
+}

@@ -1,0 +1,8 @@
+﻿@use "../../styles/variables" as *;
+
+.card {
+  min-width: 0;
+  padding: 24px;
+  background-color: $color-bg-white;
+  border-radius: $radius-card;
+}

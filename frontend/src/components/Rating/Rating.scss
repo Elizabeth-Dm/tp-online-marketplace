@@ -4,6 +4,10 @@
   display: flex;
   gap: 2px;
   color: $color-star;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1;
+
+  &__star {
+    flex-shrink: 0;
+  }
 }

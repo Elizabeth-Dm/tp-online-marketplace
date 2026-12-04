@@ -1,0 +1,25 @@
+﻿@use "../../styles/variables" as *;
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: $color-primary-soft;
+  color: $color-accent-text;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &--sm {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  &--md {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+}
