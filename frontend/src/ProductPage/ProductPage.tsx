@@ -19,7 +19,6 @@ export function ProductPage() {
       <Header />
 
       <main class="product">
-        {/* Левая колонка: галерея + название и цена */}
         <div class="product__main">
           <section class="gallery">
             <div class="gallery__main">
@@ -71,7 +70,6 @@ export function ProductPage() {
           </div>
         </div>
 
-        {/* Центральная колонка: отзывы */}
         <section class="reviews">
           <h2 class="reviews__title">Отзывы</h2>
 
@@ -89,7 +87,6 @@ export function ProductPage() {
           </div>
         </section>
 
-        {/* Правая колонка: кнопки, прижаты к низу */}
         <aside class="product__actions">
           <Button
             type="button"
@@ -98,10 +95,12 @@ export function ProductPage() {
           >
             Начать аукцион
           </Button>
-          <Button type="button" variant="primary">
-            Купить
+          <Button type="button" variant="secondary" class="product__add-to-cart">
+            В корзину
           </Button>
-          <span class="product__buy-price">{formatPrice(price)}</span>
+          <Button type="button" variant="primary">
+            Купить за {price} ₽
+          </Button>
         </aside>
       </main>
     </div>
