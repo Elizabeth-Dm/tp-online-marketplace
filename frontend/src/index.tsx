@@ -9,6 +9,7 @@ import { OrdersPage } from "./OrdersPage/OrdersPage";
 import { PaymentPage } from "./PaymentPage/PaymentPage";
 import { SuccessPage } from "./SuccessPage/SuccessPage";
 import { NotFoundPage } from "./NotFoundPage/NotFoundPage";
+import { FavoritesPage } from "./FavoritesPage/FavoritesPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
@@ -23,6 +24,7 @@ function App() {
   if (path === "/account/orders") return <OrdersPage />;
   if (path === "/payment") return <PaymentPage />;
   if (path === "/success") return <SuccessPage />;
+  if (path === "/account/favorites") return <FavoritesPage />;
   
   return <NotFoundPage />;
 }
