@@ -97,7 +97,11 @@ export function ProductPage() {
               >
                 Купить
               </Button>
-              <Button variant="secondary" block>
+              <Button
+                variant="secondary"
+                block
+                onClick={() => (window.location.href = "/bid")}
+              >
                 Предложить цену
               </Button>
             </div>

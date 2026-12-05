@@ -66,7 +66,13 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
           >
             Купить
           </Button>
-          <Button variant="secondary" class="fav-card__btn-offer">Предложить цену</Button>
+          <Button
+  variant="secondary"
+  class="fav-card__btn-offer"
+  onClick={() => (window.location.href = "/bid")}
+>
+  Предложить цену
+</Button>
         </div>
       </div>
     </article>
