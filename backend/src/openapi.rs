@@ -8,6 +8,7 @@ use utoipauto::utoipauto;
 struct ApiDoc;
 
 pub fn save_openapi(path: &str) {
-    let openapi_json = ApiDoc::openapi().to_pretty_json().unwrap();
-    fs::write(path, openapi_json).unwrap();
+    if let Ok(openapi_json) = ApiDoc::openapi().to_pretty_json() {
+        fs::write(path, openapi_json).ok();
+    };
 }

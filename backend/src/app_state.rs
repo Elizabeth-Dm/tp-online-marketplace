@@ -34,7 +34,7 @@ impl AppState {
 
     async fn db(settings: &Settings) -> PgPool {
         let connect_options = PgConnectOptions::new()
-            .host("localhost")
+            .host(&settings.db_host)
             .username(&settings.db_username)
             .password(&settings.db_password)
             .database(&settings.db_name);

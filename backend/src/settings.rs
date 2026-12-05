@@ -6,6 +6,7 @@ pub struct Settings {
     pub db_username: String,
     pub db_password: String,
     pub db_name: String,
+    pub db_host: String,
 }
 
 impl Settings {

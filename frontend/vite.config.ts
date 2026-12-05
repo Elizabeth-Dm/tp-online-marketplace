@@ -7,4 +7,9 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   plugins: [preact()],
+
+  server: {
+    proxy: {
+      "/api": "http://localhost:3000",
+    }}
 })

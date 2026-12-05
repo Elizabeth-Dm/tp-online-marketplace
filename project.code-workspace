@@ -12,5 +12,9 @@
       "name": "Frontend",
       "path": "./frontend",
     },
+    {
+      "name": "Infra",
+      "path": "./infra",
+    },
   ],
 }
