@@ -11,12 +11,14 @@ import { SuccessPage } from "./SuccessPage/SuccessPage";
 import { NotFoundPage } from "./NotFoundPage/NotFoundPage";
 import { FavoritesPage } from "./FavoritesPage/FavoritesPage";
 import { CatalogPage } from "./CatalogPage/CatalogPage";
+import { BidPage } from "./BidPage/BidPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
 
   if (path === "" || path === "/login") return <LoginPage />;
   if (path === "/catalog") return <CatalogPage />;
+  if (path === "/bid") return <BidPage />;
   if (path === "/basket") return <BasketPage />;
   if (path === "/product") return <ProductPage />;
   if (path === "/account") return <AccountPage />;
