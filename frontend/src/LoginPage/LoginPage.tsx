@@ -9,15 +9,45 @@ type Mode = "login" | "register" | "forgot";
 export const LoginPage = (_props: { path?: string }) => {
   const [mode, setMode] = useState<Mode>("login");
   const [role, setRole] = useState<"buyer" | "seller">("buyer");
+  const [emailSent, setEmailSent] = useState(false);
+  const [sentEmail, setSentEmail] = useState("");
 
   const handleSubmit = (e: Event) => {
     e.preventDefault();
-    
+
     if (mode === "login" || mode === "register") {
       window.location.href = "/account";
-    } else if (mode === "forgot") {
-      setMode("login");
+      return;
     }
+
+    if (mode === "forgot") {
+      const emailInput = document.getElementById(
+        "forgot-email",
+      ) as HTMLInputElement | null;
+
+      const email = emailInput?.value.trim() ?? "";
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Введите корректный адрес электронной почты");
+        return;
+      }
+
+      // Имитация отправки письма без реального запроса к серверу.
+      setSentEmail(email);
+      setEmailSent(true);
+    }
+  };
+
+  const openForgotMode = () => {
+    setEmailSent(false);
+    setSentEmail("");
+    setMode("forgot");
+  };
+
+  const backToLogin = () => {
+    setEmailSent(false);
+    setSentEmail("");
+    setMode("login");
   };
 
   return (
@@ -39,6 +69,7 @@ export const LoginPage = (_props: { path?: string }) => {
                 >
                   <span>Вход</span>
                 </button>
+
                 <button
                   type="button"
                   class={`login-card__tab ${mode === "register" ? "is-active" : ""}`}
@@ -52,20 +83,43 @@ export const LoginPage = (_props: { path?: string }) => {
             <form class="login-card__form" onSubmit={handleSubmit}>
               {mode === "login" && (
                 <>
-                  <Field id="login-name" label="Логин" placeholder="Введите логин" />
-                  <Field id="login-pass" type="password" label="Пароль" placeholder="••••••••" />
+                  <Field
+                    id="login-name"
+                    label="Логин"
+                    placeholder="Введите логин"
+                  />
+
+                  <Field
+                    id="login-pass"
+                    type="password"
+                    label="Пароль"
+                    placeholder="••••••••"
+                  />
+
                   <div class="login-card__options">
                     <label class="login-card__remember">
                       <input type="checkbox" class="login-card__checkbox" />
                       <span>Запомнить меня</span>
                     </label>
-                    <button type="button" class="login-card__link" onClick={() => setMode("forgot")}>
+
+                    <button
+                      type="button"
+                      class="login-card__link"
+                      onClick={openForgotMode}
+                    >
                       Забыли пароль?
                     </button>
                   </div>
-                  <Button variant="primary" type="submit" block class="login-card__btn">
+
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    block
+                    class="login-card__btn"
+                  >
                     Войти
                   </Button>
+
                   <div class="login-card__socials">
                     <Button variant="neutral" block>VK</Button>
                     <Button variant="neutral" block>Telegram</Button>
@@ -76,6 +130,7 @@ export const LoginPage = (_props: { path?: string }) => {
               {mode === "register" && (
                 <>
                   <h2 class="login-card__title">Создайте аккаунт</h2>
+
                   <div class="login-card__role-switch">
                     <button
                       type="button"
@@ -84,6 +139,7 @@ export const LoginPage = (_props: { path?: string }) => {
                     >
                       Покупатель
                     </button>
+
                     <button
                       type="button"
                       class={`login-card__role ${role === "seller" ? "is-active" : ""}`}
@@ -92,10 +148,33 @@ export const LoginPage = (_props: { path?: string }) => {
                       Продавец
                     </button>
                   </div>
-                  <Field id="reg-login" label="Логин" placeholder="Придумайте логин" />
-                  <Field id="reg-pass" type="password" label="Пароль" placeholder="Минимум 8 символов" />
-                  <Field id="reg-repeat" type="password" label="Повторите пароль" placeholder="Повторите пароль" />
-                  <Button variant="primary" type="submit" block class="login-card__btn">
+
+                  <Field
+                    id="reg-login"
+                    label="Логин"
+                    placeholder="Придумайте логин"
+                  />
+
+                  <Field
+                    id="reg-pass"
+                    type="password"
+                    label="Пароль"
+                    placeholder="Минимум 8 символов"
+                  />
+
+                  <Field
+                    id="reg-repeat"
+                    type="password"
+                    label="Повторите пароль"
+                    placeholder="Повторите пароль"
+                  />
+
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    block
+                    class="login-card__btn"
+                  >
                     Зарегистрироваться
                   </Button>
                 </>
@@ -103,12 +182,51 @@ export const LoginPage = (_props: { path?: string }) => {
 
               {mode === "forgot" && (
                 <>
-                  <h2 class="login-card__title">Забыли пароль?</h2>
-                  <Field id="forgot-login" label="Логин" placeholder="Введите логин" />
-                  <Button variant="primary" type="submit" block class="login-card__btn">
-                    Отправить ссылку
-                  </Button>
-                  <button type="button" class="login-card__back" onClick={() => setMode("login")}>
+                  {!emailSent ? (
+                    <>
+                      <h2 class="login-card__title">Восстановление пароля</h2>
+
+                      <p>
+                        Введите адрес электронной почты, указанный при
+                        регистрации.
+                      </p>
+
+                      <Field
+                        id="forgot-email"
+                        type="email"
+                        label="Электронная почта"
+                        placeholder="Введите вашу почту"
+                      />
+
+                      <Button
+                        variant="primary"
+                        type="submit"
+                        block
+                        class="login-card__btn"
+                      >
+                        Восстановить
+                      </Button>
+                    </>
+                  ) : (
+                    <div class="login-card__success">
+                      <h2 class="login-card__title">Письмо отправлено!</h2>
+
+                      <p>
+                        На почту <strong>{sentEmail}</strong> отправлено письмо
+                        со ссылкой для восстановления пароля.
+                      </p>
+
+                      <p>
+                        Если письмо не пришло, проверьте папку «Спам».
+                      </p>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    class="login-card__back"
+                    onClick={backToLogin}
+                  >
                     ← Вернуться ко входу
                   </button>
                 </>
@@ -120,7 +238,11 @@ export const LoginPage = (_props: { path?: string }) => {
         <div class="login-page__divider" aria-hidden="true" />
 
         <section class="login-page__hero">
-          <img class="login-page__hero-img" src={heroImage} alt="Интернет-магазин" />
+          <img
+            class="login-page__hero-img"
+            src={heroImage}
+            alt="Интернет-магазин"
+          />
         </section>
       </div>
     </main>

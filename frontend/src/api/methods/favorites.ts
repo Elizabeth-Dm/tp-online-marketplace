@@ -1,7 +1,7 @@
-import { favorites } from "../../data/favorites";
 import type { ProductData } from "../../../types.gen";
+import { favorites } from "../../data/favorites";
+import { fakeAxiosResponse } from "../fakeAxiosResponse";
 
 export async function getFavorites(): Promise<ProductData[]> {
-  // return client.get("/")
-  return favorites;
+  return fakeAxiosResponse(favorites);
 }

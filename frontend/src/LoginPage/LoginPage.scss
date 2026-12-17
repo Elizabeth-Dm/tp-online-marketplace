@@ -243,3 +243,20 @@
     }
   }
 }
+
+.login-card__success {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-text-muted;
+  }
+
+  strong {
+    color: $color-text-main;
+    overflow-wrap: anywhere;
+  }
+}

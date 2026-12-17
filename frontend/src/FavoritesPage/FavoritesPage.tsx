@@ -11,10 +11,16 @@ export function FavoritesPage(_props: { path?: string }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    getFavorites().then((data) => {
-      setItems(data);
-      setIsLoading(false);
-    });
+    getFavorites()
+      .then((data) => {
+        setItems(data);
+      })
+      .catch((error) => {
+        console.error("Ошибка загрузки избранного:", error);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
   return (
