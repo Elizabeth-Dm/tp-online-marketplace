@@ -1,4 +1,4 @@
 mod router;
-mod routes;
 
+pub mod routes;
 pub use router::get_api_router;

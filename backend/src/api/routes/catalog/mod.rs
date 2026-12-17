@@ -1,3 +1,5 @@
-﻿pub mod bids;
-pub mod dto;
-pub mod endpoints;
+﻿mod bids;
+mod endpoints;
+
+pub mod schemas;
+pub use endpoints::get_router;

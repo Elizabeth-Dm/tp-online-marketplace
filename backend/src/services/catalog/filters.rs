@@ -1,15 +1,6 @@
-﻿use super::products::ProductRow;
-use sqlx::{Postgres, QueryBuilder};
+﻿use sqlx::{Postgres, QueryBuilder};
 
-#[derive(serde::Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct ProductParams {
-    pub search: Option<String>,
-    pub category: Option<String>,
-    pub price_from: Option<i64>,
-    pub price_to: Option<i64>,
-    pub sales_type: Option<Vec<String>>,
-}
+use crate::schemas::product::{ListProductsCategory, ProductParams};
 
 pub struct CatalogFilter;
 
@@ -35,9 +26,9 @@ impl CatalogFilter {
         let mut has_where = false;
 
         if let Some(cat) = params.category {
-            if cat != "Все товары" {
+            if cat != ListProductsCategory::All {
                 query_builder.push(" WHERE p.kind = ");
-                query_builder.push_bind(cat);
+                query_builder.push_bind(cat.as_ref());
                 has_where = true;
             }
         }
@@ -75,7 +66,7 @@ impl CatalogFilter {
                 query_builder.push(" p.status IN (");
                 let mut separated = query_builder.separated(", ");
                 for t in types {
-                    separated.push_bind(t);
+                    separated.push_bind(t.as_ref());
                 }
                 query_builder.push(")");
             }

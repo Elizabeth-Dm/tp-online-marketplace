@@ -1,5 +1,4 @@
-﻿use crate::schemas::product::ProductQuestion;
-use sqlx::{PgPool, Postgres};
+﻿use sqlx::{PgPool, Postgres};
 
 pub enum QuestionResult {
     Success,

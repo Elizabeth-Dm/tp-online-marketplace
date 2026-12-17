@@ -6,19 +6,12 @@ version = "0.0.0"
 [dependencies]
 argon2 = { version = "0.6.0", features = ["password-hash", "rand_core"] }
 axum = "0.8.9"
-chrono = { version = "0.4.45", default-features = false, features = [
-    "std",
-    "serde",
-] }
+chrono = { version = "0.4.45", default-features = false, features = ["serde", "std"] }
 config = "0.15.27"
 dotenvy = "0.15.7"
 serde = { version = "1.0.229", features = ["derive"] }
-sqlx = { version = "0.9.1", features = [
-    "postgres",
-    "runtime-tokio",
-    "chrono",
-    "macros",
-] }
+sqlx = { version = "0.9.1", features = ["chrono", "macros", "postgres", "runtime-tokio"] }
+strum = { version = "0.28.0", features = ["derive"] }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread"] }
 utoipa = { version = "6.0.0", features = ["chrono", "repr", "uuid"] }

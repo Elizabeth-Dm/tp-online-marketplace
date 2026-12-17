@@ -1,8 +1,9 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use strum::AsRefStr;
 use utoipa::ToSchema;
 
-#[derive(ToSchema, Serialize)]
+#[derive(ToSchema, Serialize, Deserialize, AsRefStr)]
 #[serde(rename_all = "camelCase")]
 pub enum ProductKind {
     Collectible,
@@ -11,8 +12,9 @@ pub enum ProductKind {
     Clothing,
 }
 
-#[derive(ToSchema, Serialize)]
+#[derive(ToSchema, Serialize, Deserialize, Clone, AsRefStr, PartialEq)]
 #[serde(rename_all = "camelCase")]
+#[strum(serialize_all = "camelCase")]
 pub enum ProductStatus {
     Active,
     Auction,
@@ -68,4 +70,25 @@ pub struct AuctionProductData {
 pub enum ProductData {
     Default(DefaultProductData),
     Auction(AuctionProductData),
+}
+
+#[derive(ToSchema, Deserialize, Clone, AsRefStr, PartialEq)]
+#[serde(rename_all = "camelCase")]
+#[strum(serialize_all = "camelCase")]
+pub enum ListProductsCategory {
+    All,
+    Collectible,
+    Home,
+    Electronic,
+    Clothing,
+}
+
+#[derive(ToSchema, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ProductParams {
+    pub search: Option<String>,
+    pub category: Option<ListProductsCategory>,
+    pub price_from: Option<i64>,
+    pub price_to: Option<i64>,
+    pub sales_type: Option<Vec<ProductStatus>>,
 }

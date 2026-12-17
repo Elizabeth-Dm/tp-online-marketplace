@@ -1,9 +1,10 @@
-﻿use super::dto::CreateOrderRequest;
-use crate::app_state::AppState;
-use crate::services::order::OrderResult;
+﻿use crate::services::order::OrderResult;
+use crate::{api::routes::order::schemas::CreateOrderRequest, app_state::AppState};
+use axum::Router;
+use axum::routing::{get, post};
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 
-pub async fn create_order_handler(
+async fn create_order_handler(
     State(state): State<AppState>,
     Json(payload): Json<CreateOrderRequest>,
 ) -> impl IntoResponse {
@@ -31,7 +32,7 @@ pub async fn create_order_handler(
     }
 }
 
-pub async fn list_orders_handler(State(state): State<AppState>) -> impl IntoResponse {
+async fn list_orders_handler(State(state): State<AppState>) -> impl IntoResponse {
     match state.order_service.list_orders().await {
         Ok(orders) => (StatusCode::OK, Json(orders)).into_response(),
         Err(err) => {
@@ -39,4 +40,10 @@ pub async fn list_orders_handler(State(state): State<AppState>) -> impl IntoResp
             (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
         }
     }
+}
+
+pub fn get_router() -> Router<AppState> {
+    Router::new()
+        .route("/make_order", post(create_order_handler))
+        .route("/get_orders", get(list_orders_handler))
 }

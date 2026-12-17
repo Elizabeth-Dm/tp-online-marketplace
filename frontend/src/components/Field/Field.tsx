@@ -14,10 +14,10 @@ export function Field({ id, label, type = "text", placeholder }: FieldProps) {
       <label class="field__label" htmlFor={id}>
         {label}
       </label>
-      <Input 
-        id={id} 
-        type={type as any} // <--- ДОБАВЬТЕ "as any" ВОТ СЮДА
-        placeholder={placeholder} 
+      <Input
+        id={id}
+        type={type as any}
+        placeholder={placeholder}
       />
     </div>
   );

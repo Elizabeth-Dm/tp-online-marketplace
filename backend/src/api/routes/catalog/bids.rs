@@ -1,19 +1,11 @@
-﻿use crate::app_state::AppState;
-use crate::services::catalog::bids::BidResult;
+﻿use crate::services::catalog::bids::BidResult;
+use crate::{api::routes::catalog::schemas::PlaceBidRequest, app_state::AppState};
 use axum::{
     Json,
     extract::{Path, State},
     http::StatusCode,
     response::IntoResponse,
 };
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PlaceBidRequest {
-    pub amount: u64,
-    pub user_id: i64,
-}
 
 pub async fn place_bid_handler(
     State(state): State<AppState>,
