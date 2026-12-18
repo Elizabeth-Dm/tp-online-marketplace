@@ -104,7 +104,7 @@ export function ProductPage() {
               <Button
                 variant="secondary"
                 block
-                onClick={() => (window.location.href = "/bid")}
+                onClick={() => (window.location.href = `/bid?productId=${id}`)}
               >
                 Предложить цену
               </Button>
