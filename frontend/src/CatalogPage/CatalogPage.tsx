@@ -1,5 +1,4 @@
-﻿
-import { useState, useMemo, useEffect } from "preact/hooks";
+﻿import { useState, useMemo, useEffect } from "preact/hooks";
 import type {
   ProductData,
   ProductKind,
@@ -329,9 +328,9 @@ export function CatalogPage() {
               </div>
             ) : (
               <div class="catalog__grid">
-                {sortedProducts.map((product, index) => (
+                {sortedProducts.map((product) => (
                   <FavoriteCard
-                    key={`${product.name}-${index}`}
+                    key={product.id}
                     item={product}
                   />
                 ))}

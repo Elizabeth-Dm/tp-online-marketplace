@@ -5,6 +5,7 @@ import boaImg from "../assets/images/Удав.svg";
 
 export const favorites: ProductData[] = [
   {
+    id:1,
     name: "Фигурка сувенирная «Краб»",
     description: "Коллекционная фигурка",
     kind: "collectible",
@@ -19,6 +20,7 @@ export const favorites: ProductData[] = [
     lastBidPrice: 4293,
   },
   {
+    id:2,
     name: "Фигурки итальянские мемы",
     description: "Коллекционная фигурка",
     kind: "collectible",
@@ -33,6 +35,7 @@ export const favorites: ProductData[] = [
     reviewsCount: 10,
   },
   {
+    id:3,
     name: "Статуэтка «Удав»",
     description: "Коллекционная фигурка",
     kind: "collectible",

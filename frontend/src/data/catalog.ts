@@ -8,6 +8,7 @@ import setImg from "../assets/images/Набор.svg";
 
 export const catalogProducts: ProductData[] = [
   {
+    id:1,
     name: "Фигурка сувенирная «Краб»",
     description: "Коллекционная сувенирная фигурка ручной работы",
     kind: "collectible",
@@ -22,6 +23,7 @@ export const catalogProducts: ProductData[] = [
     lastBidPrice: 4293,
   },
   {
+    id:2,
     name: "Фигурки итальянские мемы",
     description: "Набор коллекционных мини-фигурок",
     kind: "collectible",
@@ -36,6 +38,7 @@ export const catalogProducts: ProductData[] = [
     lastBidPrice: 123,
   },
   {
+    id:3,
     name: "Статуэтка «Краб»",
     description: "Декоративная статуэтка для интерьера",
     kind: "home",
@@ -50,6 +53,7 @@ export const catalogProducts: ProductData[] = [
     reviewsCount: 14,
   },
   {
+    id:4,
     name: "Лапы настоящей вязанки",
     description: "Тёплый вязаный аксессуар",
     kind: "clothing",
@@ -64,6 +68,7 @@ export const catalogProducts: ProductData[] = [
     reviewsCount: 32,
   },
   {
+    id:5,
     name: "Набор статуэток «Краб»",
     description: "Подарочный набор из трёх статуэток",
     kind: "collectible",
@@ -78,6 +83,7 @@ export const catalogProducts: ProductData[] = [
     lastBidPrice: 350,
   },
   {
+    id:6, 
     name: "Краб в подводном мире",
     description: "Декоративный ночник с подсветкой",
     kind: "electronic",
