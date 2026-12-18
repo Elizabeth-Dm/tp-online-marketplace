@@ -1,7 +1,7 @@
-
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { account } from "../data/account";
+import { getRole } from "../utils/role";
 import "./AccountPage.scss";
 
 const accountRoleLabels = {
@@ -12,6 +12,7 @@ const accountRoleLabels = {
 
 export function AccountPage(_props: { path?: string }) {
   const accountName = `${account.firstName} ${account.lastName}`;
+  const kind = getRole() === "seller" ? "seller" : account.kind;
 
   return (
     <div class="account-page">
@@ -29,28 +30,21 @@ export function AccountPage(_props: { path?: string }) {
                 </div>
 
                 <div class="account-profile__text">
-                  <h1 class="account-profile__name">
-                    {accountName}
-                  </h1>
+                  <h1 class="account-profile__name">{accountName}</h1>
 
                   <span class="account-profile__role">
-                    {accountRoleLabels[account.kind]}
+                    {accountRoleLabels[kind]}
                   </span>
                 </div>
               </div>
 
-              <button
-                class="account-profile__edit"
-                type="button"
-              >
+              <button class="account-profile__edit" type="button">
                 Изменить
               </button>
             </section>
 
             <section class="account-details">
-              <h2 class="account-details__title">
-                Контактные данные
-              </h2>
+              <h2 class="account-details__title">Контактные данные</h2>
 
               <div class="account-details__row">
                 <span>Email</span>

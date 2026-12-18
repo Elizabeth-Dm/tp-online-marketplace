@@ -12,6 +12,9 @@ import { NotFoundPage } from "./NotFoundPage/NotFoundPage";
 import { FavoritesPage } from "./FavoritesPage/FavoritesPage";
 import { CatalogPage } from "./CatalogPage/CatalogPage";
 import { BidPage } from "./BidPage/BidPage";
+import { SellerListingsPage } from "./SellerListingsPage/SellerListingsPage";
+import { ListingFormPage } from "./ListingFormPage/ListingFormPage";
+import { SellerBidsPage } from "./SellerBidsPage/SellerBidsPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
@@ -27,6 +30,9 @@ function App() {
   if (path === "/payment") return <PaymentPage />;
   if (path === "/success") return <SuccessPage />;
   if (path === "/account/favorites") return <FavoritesPage />;
+  if (path === "/seller") return <SellerListingsPage />;
+  if (path === "/seller/new" || path === "/seller/edit") return <ListingFormPage />;
+  if (path === "/seller/bids") return <SellerBidsPage />;
 
   return <NotFoundPage />;
 }

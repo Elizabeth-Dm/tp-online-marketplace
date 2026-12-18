@@ -1,3 +1,4 @@
+import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import type { ProductData } from "../../../types.gen";
 import "./FavoriteCard.scss";
@@ -7,6 +8,9 @@ interface FavoriteCardProps {
 }
 
 export function FavoriteCard({ item }: FavoriteCardProps) {
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [inBasket, setInBasket] = useState(false);
+
   const isAuction = item.type === "auction";
   const price = isAuction ? item.lastBidPrice : item.price;
 
@@ -27,7 +31,13 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
         </div>
 
         <div class="fav-card__actions-top">
-          <button class="fav-card__icon-btn" aria-label="В корзину">
+          <button
+            type="button"
+            class={`fav-card__icon-btn ${inBasket ? "fav-card__icon-btn--active" : ""}`}
+            aria-label={inBasket ? "Убрать из корзины" : "В корзину"}
+            aria-pressed={inBasket}
+            onClick={() => setInBasket((value) => !value)}
+          >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m15 11-1 9" />
               <path d="m19 11-4-7" />
@@ -37,8 +47,14 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
               <path d="m9 11 1 9" />
             </svg>
           </button>
-          <button class="fav-card__icon-btn" aria-label="В избранном">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button
+            type="button"
+            class={`fav-card__icon-btn ${isFavorite ? "fav-card__icon-btn--active" : ""}`}
+            aria-label={isFavorite ? "Убрать из избранного" : "В избранное"}
+            aria-pressed={isFavorite}
+            onClick={() => setIsFavorite((value) => !value)}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
           </button>
@@ -67,12 +83,12 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
             Купить
           </Button>
           <Button
-  variant="secondary"
-  class="fav-card__btn-offer"
-  onClick={() => (window.location.href = "/bid")}
->
-  Предложить цену
-</Button>
+            variant="secondary"
+            class="fav-card__btn-offer"
+            onClick={() => (window.location.href = "/bid")}
+          >
+            Предложить цену
+          </Button>
         </div>
       </div>
     </article>
