@@ -32,7 +32,6 @@ export const LoginPage = (_props: { path?: string }) => {
         return;
       }
 
-      // Имитация отправки письма без реального запроса к серверу.
       setSentEmail(email);
       setEmailSent(true);
     }

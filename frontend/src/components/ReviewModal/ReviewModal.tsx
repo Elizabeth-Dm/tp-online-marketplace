@@ -2,6 +2,8 @@ import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { Textarea } from "../Textarea/Textarea";
 import { sendReview } from "../../api/methods/reviews";
+import { addReview } from "../../data/reviewsCache";
+import { productCard } from "../../data/productCard";
 import "./ReviewModal.scss";
 
 interface ReviewModalProps {
@@ -9,9 +11,18 @@ interface ReviewModalProps {
   onClose: () => void;
   productName: string;
   orderId: number;
+  productId?: number;
+  onSent?: () => void;
 }
 
-export function ReviewModal({ isOpen, onClose, productName, orderId }: ReviewModalProps) {
+export function ReviewModal({
+  isOpen,
+  onClose,
+  productName,
+  orderId,
+  productId = productCard.id,
+  onSent,
+}: ReviewModalProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
 
@@ -24,11 +35,18 @@ export function ReviewModal({ isOpen, onClose, productName, orderId }: ReviewMod
     }
 
     await sendReview({
-      orderId,
+      orderId: orderId ?? 0,
       rating,
       comment,
     });
 
+    addReview(productId, {
+      author: "Вы",
+      rating,
+      text: comment.trim(),
+    });
+
+    onSent?.();
     onClose();
     setRating(0);
     setComment("");
@@ -37,15 +55,17 @@ export function ReviewModal({ isOpen, onClose, productName, orderId }: ReviewMod
   return (
     <div class="review-modal">
       <div class="review-modal__overlay" onClick={onClose}></div>
-      
+
       <div class="review-modal__content">
         <h2 class="review-modal__title">Оставьте отзыв</h2>
-        
+
         <div class="review-modal__product">
           <div class="review-modal__image"></div>
           <div class="review-modal__info">
             <h3 class="review-modal__name">{productName}</h3>
-            <p class="review-modal__order">Заказ № {orderId}</p>
+            {orderId !== undefined && (
+              <p class="review-modal__order">Заказ № {orderId}</p>
+            )}
           </div>
         </div>
 

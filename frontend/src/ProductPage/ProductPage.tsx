@@ -11,11 +11,14 @@ import { IconButton } from "../components/IconButton/IconButton";
 import { QuestionForm } from "../components/QuestionForm/QuestionForm";
 import { QuestionItem } from "../components/QuestionItem/QuestionItem";
 import { ReviewItem } from "../components/ReviewItem/ReviewItem";
+import { ReviewModal } from "../components/ReviewModal/ReviewModal";
 import { productCard, type Question } from "../data/productCard";
+import { getReviews } from "../data/reviewsCache";
 import "./ProductPage.scss";
 
 export function ProductPage() {
   const {
+    id,
     name,
     price,
     bidsCount,
@@ -24,10 +27,11 @@ export function ProductPage() {
     breadcrumbs,
     description,
     images,
-    reviews,
   } = productCard;
 
   const [questions, setQuestions] = useState<Question[]>(productCard.questions);
+  const [reviews, setReviews] = useState(() => getReviews(id));
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
 
   const averageRating = reviews.length
@@ -132,6 +136,14 @@ export function ProductPage() {
               ))}
             </div>
 
+            <Button
+              variant="secondary"
+              block
+              onClick={() => setIsReviewOpen(true)}
+            >
+              Оставить отзыв
+            </Button>
+
             <a class="product-page__link" href="/reviews">
               Все отзывы →
             </a>
@@ -152,6 +164,14 @@ export function ProductPage() {
           </Card>
         </div>
       </main>
+
+      <ReviewModal
+        isOpen={isReviewOpen}
+        onClose={() => setIsReviewOpen(false)}
+        productName={name}
+        productId={id}
+        onSent={() => setReviews(getReviews(id))}
+      />
     </div>
   );
 }
