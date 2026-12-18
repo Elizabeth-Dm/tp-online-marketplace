@@ -5,10 +5,11 @@ import "./LoginPage.scss";
 import heroImage from "../assets/images/login.png";
 
 type Mode = "login" | "register" | "forgot";
+type Role = "buyer" | "seller";
 
 export const LoginPage = (_props: { path?: string }) => {
   const [mode, setMode] = useState<Mode>("login");
-  const [role, setRole] = useState<"buyer" | "seller">("buyer");
+  const [role, setRole] = useState<Role>("buyer");
   const [emailSent, setEmailSent] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
 
@@ -16,6 +17,11 @@ export const LoginPage = (_props: { path?: string }) => {
     e.preventDefault();
 
     if (mode === "login" || mode === "register") {
+      try {
+        localStorage.setItem("role", role);
+      } catch {
+        
+      }
       window.location.href = "/account";
       return;
     }
@@ -48,6 +54,26 @@ export const LoginPage = (_props: { path?: string }) => {
     setSentEmail("");
     setMode("login");
   };
+
+  const roleSwitch = (
+    <div class="login-card__role-switch">
+      <button
+        type="button"
+        class={`login-card__role ${role === "buyer" ? "is-active" : ""}`}
+        onClick={() => setRole("buyer")}
+      >
+        Покупатель
+      </button>
+
+      <button
+        type="button"
+        class={`login-card__role ${role === "seller" ? "is-active" : ""}`}
+        onClick={() => setRole("seller")}
+      >
+        Продавец
+      </button>
+    </div>
+  );
 
   return (
     <main class="login-page">
@@ -82,6 +108,8 @@ export const LoginPage = (_props: { path?: string }) => {
             <form class="login-card__form" onSubmit={handleSubmit}>
               {mode === "login" && (
                 <>
+                  {roleSwitch}
+
                   <Field
                     id="login-name"
                     label="Логин"
@@ -130,23 +158,7 @@ export const LoginPage = (_props: { path?: string }) => {
                 <>
                   <h2 class="login-card__title">Создайте аккаунт</h2>
 
-                  <div class="login-card__role-switch">
-                    <button
-                      type="button"
-                      class={`login-card__role ${role === "buyer" ? "is-active" : ""}`}
-                      onClick={() => setRole("buyer")}
-                    >
-                      Покупатель
-                    </button>
-
-                    <button
-                      type="button"
-                      class={`login-card__role ${role === "seller" ? "is-active" : ""}`}
-                      onClick={() => setRole("seller")}
-                    >
-                      Продавец
-                    </button>
-                  </div>
+                  {roleSwitch}
 
                   <Field
                     id="reg-login"
