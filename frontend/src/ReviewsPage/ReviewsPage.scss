@@ -1,0 +1,107 @@
+@use "../styles/variables" as *;
+
+.reviews-page {
+  min-height: 100vh;
+  background-color: $color-bg-main;
+  font-family: $font-main;
+
+  &__main {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 5.5% 60px;
+    box-sizing: border-box;
+  }
+
+  &__back {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: $color-text-main;
+    text-decoration: none;
+    font-size: 15px;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    color: $color-text-main;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  &__product {
+    margin: 0;
+    color: $color-text-main;
+    opacity: 0.7;
+    font-size: 16px;
+  }
+
+  &__rating {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  &__rating-value {
+    color: $color-text-main;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  &__rating-count {
+    color: $color-text-main;
+    opacity: 0.7;
+    font-size: 14px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background-color: $color-bg-white;
+    border-radius: 18px;
+  }
+
+  &__message {
+    margin: 0;
+    padding: 24px 0;
+    color: $color-text-main;
+    opacity: 0.7;
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .reviews-page {
+    &__heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    &__rating {
+      align-items: flex-start;
+    }
+
+    &__title {
+      font-size: 24px;
+    }
+
+    &__list {
+      padding: 16px;
+    }
+  }
+}

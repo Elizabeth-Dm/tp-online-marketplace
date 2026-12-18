@@ -1,0 +1,101 @@
+import { useEffect, useState } from "preact/hooks";
+import { Header } from "../components/Header/Header";
+import { ReviewItem } from "../components/ReviewItem/ReviewItem";
+import { getProductReviews } from "../api/methods/reviews";
+import { productCard, type Review } from "../data/productCard";
+import "./ReviewsPage.scss";
+
+export function ReviewsPage() {
+  const productId =
+    Number(new URLSearchParams(window.location.search).get("productId")) ||
+    productCard.id;
+
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getProductReviews(productId)
+      .then((response) => {
+        if (isMounted) {
+          setReviews(response.data);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setError("Не удалось загрузить отзывы");
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [productId]);
+
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) /
+      reviews.length
+    : 0;
+
+  const averageText = averageRating.toLocaleString("ru-RU", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
+  return (
+    <div class="reviews-page">
+      <Header />
+
+      <main class="reviews-page__main">
+        <a href="/product" class="reviews-page__back">
+          ← К товару
+        </a>
+
+        <div class="reviews-page__heading">
+          <div>
+            <h1 class="reviews-page__title">Отзывы о товаре</h1>
+            <p class="reviews-page__product">{productCard.name}</p>
+          </div>
+
+          <div class="reviews-page__rating">
+            <span class="reviews-page__rating-value">
+              ★ {averageText}
+            </span>
+            <span class="reviews-page__rating-count">
+              {reviews.length} отзывов
+            </span>
+          </div>
+        </div>
+
+        <section class="reviews-page__list">
+          {isLoading && (
+            <p class="reviews-page__message">Загрузка отзывов...</p>
+          )}
+
+          {!isLoading && error && (
+            <p class="reviews-page__message">{error}</p>
+          )}
+
+          {!isLoading && !error && reviews.length === 0 && (
+            <p class="reviews-page__message">
+              Пока никто не оставил отзыв. Будьте первым!
+            </p>
+          )}
+
+          {!isLoading &&
+            !error &&
+            reviews.map((review) => (
+              <ReviewItem key={review.id} review={review} />
+            ))}
+        </section>
+      </main>
+    </div>
+  );
+}

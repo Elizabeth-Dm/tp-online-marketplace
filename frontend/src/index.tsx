@@ -15,6 +15,7 @@ import { BidPage } from "./BidPage/BidPage";
 import { SellerListingsPage } from "./SellerListingsPage/SellerListingsPage";
 import { ListingFormPage } from "./ListingFormPage/ListingFormPage";
 import { SellerBidsPage } from "./SellerBidsPage/SellerBidsPage";
+import { ReviewsPage } from "./ReviewsPage/ReviewsPage";
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, "");
@@ -33,6 +34,7 @@ function App() {
   if (path === "/seller") return <SellerListingsPage />;
   if (path === "/seller/new" || path === "/seller/edit") return <ListingFormPage />;
   if (path === "/seller/bids") return <SellerBidsPage />;
+  if (path === "/reviews") return <ReviewsPage />;
 
   return <NotFoundPage />;
 }

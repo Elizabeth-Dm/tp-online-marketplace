@@ -144,7 +144,7 @@ export function ProductPage() {
               Оставить отзыв
             </Button>
 
-            <a class="product-page__link" href="/reviews">
+            <a class="product-page__link" href={`/reviews?productId=${id}`}>
               Все отзывы →
             </a>
           </Card>
@@ -170,6 +170,7 @@ export function ProductPage() {
         onClose={() => setIsReviewOpen(false)}
         productName={name}
         productId={id}
+        orderId={0}
         onSent={() => setReviews(getReviews(id))}
       />
     </div>
