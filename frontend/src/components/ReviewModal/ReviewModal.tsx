@@ -35,15 +35,16 @@ export function ReviewModal({
     }
 
     await sendReview({
-      orderId: orderId ?? 0,
+      productId,
       rating,
       comment,
     });
 
     addReview(productId, {
-      author: "Вы",
+      firstName: "Вы",
+      lastName: "",
       rating,
-      text: comment.trim(),
+      comment: comment.trim(),
     });
 
     onSent?.();

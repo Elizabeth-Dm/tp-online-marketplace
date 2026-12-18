@@ -1,22 +1,14 @@
 import type { AxiosResponse } from "axios";
-import { fakeAxiosResponse } from "../fakeAxiosResponse";
-import { fakeAxiosResponse as createResponse } from "../helpers";
+import { fakeAxiosResponse as createResponse, fakeAxiosResponse } from "../helpers";
 import { getReviews } from "../../data/reviewsCache";
-import type { Review } from "../../data/productCard";
+import type { ReviewData, SendReviewRequest } from "../../../types.gen";
 
-export interface SendReviewParams {
-  orderId: number;
-  rating: number;
-  comment: string;
-}
-
-export async function sendReview(params: SendReviewParams): Promise<void> {
-  console.log("Отправка отзыва:", params);
+export async function sendReview(_params: SendReviewRequest): Promise<AxiosResponse<null>> {
   return fakeAxiosResponse(null);
 }
 
 export async function getProductReviews(
   productId: number,
-): Promise<AxiosResponse<Review[]>> {
+): Promise<AxiosResponse<ReviewData[]>> {
   return createResponse(getReviews(productId));
 }

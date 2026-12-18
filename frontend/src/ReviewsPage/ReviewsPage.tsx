@@ -2,15 +2,16 @@ import { useEffect, useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { ReviewItem } from "../components/ReviewItem/ReviewItem";
 import { getProductReviews } from "../api/methods/reviews";
-import { productCard, type Review } from "../data/productCard";
+import { productCard } from "../data/productCard";
 import "./ReviewsPage.scss";
+import type { ReviewData } from "../../types.gen";
 
 export function ReviewsPage() {
   const productId =
     Number(new URLSearchParams(window.location.search).get("productId")) ||
     productCard.id;
 
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviews, setReviews] = useState<ReviewData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -91,8 +92,8 @@ export function ReviewsPage() {
 
           {!isLoading &&
             !error &&
-            reviews.map((review) => (
-              <ReviewItem key={review.id} review={review} />
+            reviews.map((review, i) => (
+              <ReviewItem key={`${i}-${review.firstName}-${review.rating}`} review={review} />
             ))}
         </section>
       </main>

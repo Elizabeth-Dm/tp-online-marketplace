@@ -31,7 +31,7 @@ export function OrdersPage(_props: { path?: string }) {
 
   useEffect(() => {
     getOrders().then((data) => {
-      setOrdersList(data);
+      setOrdersList(data.data);
       setIsLoading(false);
     });
   }, []);
@@ -88,13 +88,13 @@ export function OrdersPage(_props: { path?: string }) {
                 filteredOrders.map((order) => (
                   <article class="order-card" key={order.id}>
                     <div class="order-card__top">
-                      <div 
+                      <div
                         class="order-card__image"
-                        style={{ 
-                          backgroundImage: productImages[order.productId] ? `url(${productImages[order.productId]})` : "none" 
+                        style={{
+                          backgroundImage: productImages[order.productId] ? `url(${productImages[order.productId]})` : "none"
                         }}
                       ></div>
-                      
+
                       <div class="order-card__info">
                         <h2 class="order-card__name">
                           {order.productName}
@@ -116,7 +116,7 @@ export function OrdersPage(_props: { path?: string }) {
                       <span class="order-card__status-text">
                         {statusLabels[order.status]}
                       </span>
-                      
+
                       <div class="order-card__actions">
                         {order.status === "awaitPayment" && (
                           <Button variant="primary">Оплатить</Button>
@@ -125,8 +125,8 @@ export function OrdersPage(_props: { path?: string }) {
                           <Button variant="primary">Подтвердить получение</Button>
                         )}
                         {order.status === "complete" && (
-                          <Button 
-                            variant="secondary" 
+                          <Button
+                            variant="secondary"
                             onClick={() => setSelectedOrder(order)}
                           >
                             Оставить отзыв
@@ -142,7 +142,7 @@ export function OrdersPage(_props: { path?: string }) {
         </div>
       </main>
 
-      <ReviewModal 
+      <ReviewModal
         isOpen={selectedOrder !== null}
         onClose={() => setSelectedOrder(null)}
         productName={selectedOrder?.productName || ""}

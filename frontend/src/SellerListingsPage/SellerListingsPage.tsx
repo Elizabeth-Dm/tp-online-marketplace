@@ -2,15 +2,15 @@ import { useEffect, useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
-import { getSellerListings } from "../api/methods/seller";
 import type { SellerListing } from "../data/seller";
 import "../styles/seller.scss";
+import { getSellerProducts } from "../api/methods/products";
 
 export function SellerListingsPage(_props: { path?: string }) {
   const [listings, setListings] = useState<SellerListing[]>([]);
 
   useEffect(() => {
-    getSellerListings().then((response) => setListings(response.data));
+    getSellerProducts().then((response) => setListings(response.data));
   }, []);
 
   return (

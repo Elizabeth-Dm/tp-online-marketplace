@@ -1,9 +1,4 @@
-﻿export interface Review {
-  id: number;
-  author: string;
-  rating: number;
-  text: string;
-}
+﻿import type { ReviewData } from "../../types.gen";
 
 export interface Question {
   id: number;
@@ -22,7 +17,7 @@ export interface ProductCardData {
   breadcrumbs: string[];
   description: string[];
   images: string[];
-  reviews: Review[];
+  reviews: ReviewData[];
   questions: Question[];
 }
 
@@ -36,22 +31,22 @@ export const productCard: ProductCardData = {
   breadcrumbs: ["Каталог", "Коллекционки", "Фигурка сувенирная «Краб»"],
   description: [
     "Сувенирная фигурка краба из керамики, ручная роспись.",
-    "Размер 12×9 см, вес 240 г. Состояние: новое.",
+    "Размер 12x9 см, вес 240 г. Состояние: новое.",
     "Доставка по России, отправка в течение 2 дней.",
   ],
   images: ["", "", ""],
   reviews: [
     {
-      id: 1,
-      author: "Руслан Б.",
+      firstName: "Руслан",
+      lastName: "Б.",
       rating: 5,
-      text: "Прекрасная фигурка. Поставил рядом с компьютером и пишу код на Rust",
+      comment: "Прекрасная фигурка. Поставил рядом с компьютером и пишу код на Rust",
     },
     {
-      id: 2,
-      author: "Евгений Ж.",
+      firstName: "Евгений",
+      lastName: "Ж.",
       rating: 1,
-      text: "Хотел поставить рядом со статуэткой удава, но краб клешнями столкнул её с полки",
+      comment: "Хотел поставить рядом со статуэткой удава, но краб клешнями столкнул её с полки",
     },
   ],
   questions: [

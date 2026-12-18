@@ -3,8 +3,6 @@ import type { PlaceBidRequest, ProductBid } from "../../../types.gen";
 import { initialProductBids } from "../../data/bids";
 import { fakeAxiosResponse } from "../helpers";
 
-// Копируем начальные данные в память API.
-// Исходный файл с фиктивными данными не изменяется.
 const bidsByProduct = new Map<number, ProductBid[]>(
   Object.entries(initialProductBids).map(([productId, bids]) => [
     Number(productId),

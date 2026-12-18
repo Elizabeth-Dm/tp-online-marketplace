@@ -13,7 +13,7 @@ export function FavoritesPage(_props: { path?: string }) {
   useEffect(() => {
     getFavorites()
       .then((data) => {
-        setItems(data);
+        setItems(data.data);
       })
       .catch((error) => {
         console.error("Ошибка загрузки избранного:", error);

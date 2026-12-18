@@ -1,8 +1,9 @@
-import { productCard, type Review } from "./productCard";
+import type { ReviewData } from "../../types.gen";
+import { productCard } from "./productCard";
 
 const STORAGE_KEY = "reviews-cache";
 
-type ReviewsMap = Record<number, Review[]>;
+type ReviewsMap = Record<number, ReviewData[]>;
 
 function readCache(): ReviewsMap {
   try {
@@ -21,15 +22,15 @@ function writeCache(cache: ReviewsMap) {
   }
 }
 
-export function getReviews(productId: number): Review[] {
+export function getReviews(productId: number): ReviewData[] {
   const initial = productId === productCard.id ? productCard.reviews : [];
   return readCache()[productId] ?? initial;
 }
 
 export function addReview(
   productId: number,
-  data: Omit<Review, "id">,
-): Review[] {
+  data: ReviewData,
+): ReviewData[] {
   const cache = readCache();
   const updated = [{ ...data, id: Date.now() }, ...getReviews(productId)];
   cache[productId] = updated;

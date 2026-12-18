@@ -5,8 +5,8 @@ import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
 import { Input } from "../components/Input/Input";
 import { Textarea } from "../components/Textarea/Textarea";
-import { createListing, getListing, updateListing } from "../api/methods/seller";
 import "../styles/seller.scss";
+import { createProduct, editProduct, getProductById } from "../api/methods/products";
 
 const KINDS: { value: ProductKind; label: string }[] = [
   { value: "collectible", label: "Коллекционное" },
@@ -29,7 +29,9 @@ export function ListingFormPage(_props: { path?: string }) {
   useEffect(() => {
     if (!isEdit) return;
 
-    getListing(id).then(({ data }) => {
+    getProductById(id).then(({ data }) => {
+      if (!data) return
+
       setName(data.name);
       setDescription(data.description);
       setKind(data.kind);
@@ -55,12 +57,12 @@ export function ListingFormPage(_props: { path?: string }) {
     };
 
     if (isEdit) {
-      await updateListing(id, payload);
+      await editProduct(id, payload);
     } else {
-      await createListing(payload);
+      await createProduct(payload);
     }
 
-    window.location.href = "/seller";
+    // window.location.href = "/seller";
   };
 
   return (

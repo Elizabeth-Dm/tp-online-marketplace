@@ -2,9 +2,10 @@ import { useEffect, useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
-import { confirmDeal, getListing, getListingBids } from "../api/methods/seller";
 import type { Bid, SellerListing } from "../data/seller";
 import "../styles/seller.scss";
+import { getProductBids } from "../api/methods/bids";
+import { getProductById } from "../api/methods/products";
 
 export function SellerBidsPage(_props: { path?: string }) {
   const id = Number(new URLSearchParams(window.location.search).get("id") ?? 0);
@@ -14,12 +15,12 @@ export function SellerBidsPage(_props: { path?: string }) {
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
-    getListing(id).then((response) => setListing(response.data));
-    getListingBids(id).then((response) => setBids(response.data));
+    getProductById(id).then((response) => setListing(response.data));
+    getProductBids(id).then((response) => setBids(response.data));
   }, []);
 
   const handleConfirm = async () => {
-    await confirmDeal(id);
+    // await confirmDeal(id);
     setConfirmed(true);
   };
 

@@ -152,6 +152,12 @@ export type ReviewData = {
     rating: number;
 };
 
+export type SendReviewRequest = {
+    comment: string;
+    productId: number;
+    rating: number;
+};
+
 export type SuccessAuthData = {
     access_token: string;
     profile: ProfileData;

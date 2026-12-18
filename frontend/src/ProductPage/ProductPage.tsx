@@ -131,8 +131,8 @@ export function ProductPage() {
             </header>
 
             <div class="product-page__list">
-              {reviews.map((review) => (
-                <ReviewItem key={review.id} review={review} />
+              {reviews.map((review, i) => (
+                <ReviewItem key={`${i}-${review.firstName}-${review.rating}`} review={review} />
               ))}
             </div>
 

@@ -44,3 +44,12 @@ pub struct EditProductRequest {
 
     pub price: u64,
 }
+
+#[derive(ToSchema, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SendReviewRequest {
+    pub product_id: i64,
+    pub rating: u8,
+
+    pub comment: String,
+}
