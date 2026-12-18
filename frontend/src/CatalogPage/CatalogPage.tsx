@@ -1,6 +1,11 @@
 ﻿
 import { useState, useMemo, useEffect } from "preact/hooks";
-import type { ProductData, ProductKind, ProductParams } from "../../types.gen";
+import type {
+  ProductData,
+  ProductKind,
+  ProductParams,
+  ProductStatus,
+} from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { FavoriteCard } from "../components/FavoriteCard/FavoriteCard";
@@ -8,6 +13,7 @@ import { getProducts } from "../api/methods/products";
 import "./CatalogPage.scss";
 
 type CategoryFilter = "all" | ProductKind;
+type SortOption = "newest" | "price-asc" | "price-desc" | "rating";
 
 const CATEGORIES: { value: CategoryFilter; label: string }[] = [
   { value: "all", label: "Все товары" },
@@ -17,7 +23,13 @@ const CATEGORIES: { value: CategoryFilter; label: string }[] = [
   { value: "clothing", label: "Одежда" },
 ];
 
-type SortOption = "newest" | "price-asc" | "price-desc" | "rating";
+type Filters = {
+  kind: CategoryFilter;
+  minPrice: string;
+  maxPrice: string;
+  isAuction: boolean;
+  isDefault: boolean;
+};
 
 export function CatalogPage() {
   const query =
@@ -27,14 +39,15 @@ export function CatalogPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  const [selectedKind, setSelectedKind] = useState<CategoryFilter>("all");
+  const [selectedKind, setSelectedKind] =
+    useState<CategoryFilter>("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [isAuction, setIsAuction] = useState(true);
   const [isDefault, setIsDefault] = useState(true);
 
-  const [appliedFilters, setAppliedFilters] = useState({
-    kind: "all" as CategoryFilter,
+  const [appliedFilters, setAppliedFilters] = useState<Filters>({
+    kind: "all",
     minPrice: "",
     maxPrice: "",
     isAuction: true,
@@ -46,24 +59,38 @@ export function CatalogPage() {
   useEffect(() => {
     let isActive = true;
 
+    const salesType: ProductStatus[] = [];
+
+    if (appliedFilters.isAuction) {
+      salesType.push("auction");
+    }
+
+    if (appliedFilters.isDefault) {
+      salesType.push("active");
+    }
+
+    const params: ProductParams = {
+      category: appliedFilters.kind,
+      priceFrom:
+        appliedFilters.minPrice !== ""
+          ? Number(appliedFilters.minPrice)
+          : null,
+      priceTo:
+        appliedFilters.maxPrice !== ""
+          ? Number(appliedFilters.maxPrice)
+          : null,
+      salesType,
+      search: query || null,
+    };
+
     setIsLoading(true);
     setLoadError(false);
 
-    getProducts({} as ProductParams)
+    getProducts(params)
       .then((response) => {
-        if (!isActive) return;
-
-        const text = query.toLowerCase();
-
-        const result = text
-          ? response.data.filter(
-              (product: ProductData) =>
-                product.name.toLowerCase().includes(text) ||
-                product.description.toLowerCase().includes(text),
-            )
-          : response.data;
-
-        setProducts(result);
+        if (isActive) {
+          setProducts(response.data);
+        }
       })
       .catch((error) => {
         console.error("Ошибка загрузки каталога:", error);
@@ -82,7 +109,7 @@ export function CatalogPage() {
     return () => {
       isActive = false;
     };
-  }, [query]);
+  }, [query, appliedFilters]);
 
   const handleApply = () => {
     setAppliedFilters({
@@ -110,48 +137,15 @@ export function CatalogPage() {
     });
   };
 
-  const filteredProducts = useMemo(() => {
+  const sortedProducts = useMemo(() => {
     const getActualPrice = (item: ProductData) =>
       item.type === "auction" ? item.lastBidPrice : item.price;
 
-    const result = products.filter((item) => {
-      if (
-        appliedFilters.kind !== "all" &&
-        item.kind !== appliedFilters.kind
-      ) {
-        return false;
-      }
+    if (sortBy === "newest") {
+      return products;
+    }
 
-      if (item.type === "auction" && !appliedFilters.isAuction) {
-        return false;
-      }
-
-      if (item.type === "default" && !appliedFilters.isDefault) {
-        return false;
-      }
-
-      const price = getActualPrice(item);
-
-      if (
-        appliedFilters.minPrice !== "" &&
-        price < Number(appliedFilters.minPrice)
-      ) {
-        return false;
-      }
-
-      if (
-        appliedFilters.maxPrice !== "" &&
-        price > Number(appliedFilters.maxPrice)
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-
-    if (sortBy === "newest") return result;
-
-    return [...result].sort((a, b) => {
+    return [...products].sort((a, b) => {
       if (sortBy === "price-asc") {
         return getActualPrice(a) - getActualPrice(b);
       }
@@ -169,7 +163,7 @@ export function CatalogPage() {
 
       return 0;
     });
-  }, [products, appliedFilters, sortBy]);
+  }, [products, sortBy]);
 
   return (
     <div class="catalog-page">
@@ -183,7 +177,7 @@ export function CatalogPage() {
             </h1>
 
             <p class="catalog__subtitle">
-              Найдено {filteredProducts.length} товаров
+              Найдено {sortedProducts.length} товаров
             </p>
           </div>
 
@@ -295,7 +289,7 @@ export function CatalogPage() {
               <div class="catalog__empty">
                 Не удалось загрузить каталог. Попробуйте обновить страницу.
               </div>
-            ) : filteredProducts.length === 0 ? (
+            ) : sortedProducts.length === 0 ? (
               <div class="catalog__empty">
                 <svg
                   class="catalog__empty-icon"
@@ -335,7 +329,7 @@ export function CatalogPage() {
               </div>
             ) : (
               <div class="catalog__grid">
-                {filteredProducts.map((product, index) => (
+                {sortedProducts.map((product, index) => (
                   <FavoriteCard
                     key={`${product.name}-${index}`}
                     item={product}

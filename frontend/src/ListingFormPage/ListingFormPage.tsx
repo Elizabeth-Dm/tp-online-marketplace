@@ -1,9 +1,9 @@
-
 import { useEffect, useState } from "preact/hooks";
 import type {
   ProductKind,
   CreateProductRequest,
   EditProductRequest,
+  ProductData,
 } from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
@@ -14,7 +14,7 @@ import "../styles/seller.scss";
 import {
   createProduct,
   editProduct,
-  getProductById,
+  getSellerProducts,
 } from "../api/methods/products";
 
 const KINDS: { value: ProductKind; label: string }[] = [
@@ -48,20 +48,26 @@ export function ListingFormPage(_props: { path?: string }) {
       return;
     }
 
-    getProductById(id)
+    getSellerProducts()
       .then(({ data }) => {
-        if (!data) {
+        const product = data[id - 1] as ProductData | undefined;
+
+        if (!product) {
           setError("Объявление не найдено");
           return;
         }
 
-        setName(data.name);
-        setDescription(data.description);
-        setKind(data.kind);
-        setDealType(data.type === "auction" ? "auction" : "default");
-        setPrice(
-          String(data.type === "auction" ? data.lastBidPrice : data.price),
-        );
+        setName(product.name);
+        setDescription(product.description);
+        setKind(product.kind);
+
+        if (product.type === "auction") {
+          setDealType("auction");
+          setPrice(String(product.lastBidPrice));
+        } else {
+          setDealType("default");
+          setPrice(String(product.price));
+        }
       })
       .catch((error) => {
         console.error("Ошибка загрузки объявления:", error);
@@ -72,8 +78,13 @@ export function ListingFormPage(_props: { path?: string }) {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
-    if (!name.trim() || !description.trim() || !(Number(price) > 0)) {
-      setError("Заполните название, описание и укажите цену больше нуля");
+    if (!name.trim() || !description.trim()) {
+      setError("Заполните название и описание");
+      return;
+    }
+
+    if ((!isEdit || dealType === "default") && !(Number(price) > 0)) {
+      setError("Укажите цену больше нуля");
       return;
     }
 
@@ -154,53 +165,59 @@ export function ListingFormPage(_props: { path?: string }) {
                 />
               </label>
 
-              <label class="seller-form__field">
-                <span>Категория</span>
-                <select
-                  class="seller-form__select"
-                  value={kind}
-                  onChange={(e) =>
-                    setKind(e.currentTarget.value as ProductKind)
-                  }
-                >
-                  {KINDS.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {!isEdit && (
+                <>
+                  <label class="seller-form__field">
+                    <span>Категория</span>
+                    <select
+                      class="seller-form__select"
+                      value={kind}
+                      onChange={(e) =>
+                        setKind(e.currentTarget.value as ProductKind)
+                      }
+                    >
+                      {KINDS.map(({ value, label }) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-              <label class="seller-form__field">
-                <span>Тип сделки</span>
-                <select
-                  class="seller-form__select"
-                  value={dealType}
-                  onChange={(e) =>
-                    setDealType(
-                      e.currentTarget.value as "auction" | "default",
-                    )
-                  }
-                >
-                  <option value="auction">Аукцион</option>
-                  <option value="default">Купить сразу</option>
-                </select>
-              </label>
+                  <label class="seller-form__field">
+                    <span>Тип сделки</span>
+                    <select
+                      class="seller-form__select"
+                      value={dealType}
+                      onChange={(e) =>
+                        setDealType(
+                          e.currentTarget.value as "auction" | "default",
+                        )
+                      }
+                    >
+                      <option value="auction">Аукцион</option>
+                      <option value="default">Купить сразу</option>
+                    </select>
+                  </label>
+                </>
+              )}
 
-              <label class="seller-form__field">
-                <span>
-                  {dealType === "auction"
-                    ? "Начальная цена, ₽"
-                    : "Цена, ₽"}
-                </span>
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                  value={price}
-                  onInput={(e) => setPrice(e.currentTarget.value)}
-                />
-              </label>
+              {(!isEdit || dealType === "default") && (
+                <label class="seller-form__field">
+                  <span>
+                    {dealType === "auction"
+                      ? "Начальная цена, ₽"
+                      : "Цена, ₽"}
+                  </span>
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={price}
+                    onInput={(e) => setPrice(e.currentTarget.value)}
+                  />
+                </label>
+              )}
 
               {error && (
                 <p class="seller-form__error">{error}</p>
