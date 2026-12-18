@@ -41,7 +41,16 @@ export const LoginPage = (_props: { path?: string }) => {
 
         const { access_token, profile } = response.data;
 
-        TokenManager.setApiToken(access_token)
+        if (profile.kind !== role) {
+          alert(
+            `Этот аккаунт зарегистрирован как ${
+              profile.kind === "seller" ? "продавец" : "покупатель"
+            }. Выберите правильную роль.`,
+          );
+          return;
+        }
+
+        TokenManager.setApiToken(access_token);
         localStorage.setItem("role", profile.kind);
         localStorage.setItem("userId", String(profile.userId));
         localStorage.setItem("firstName", profile.firstName);
@@ -78,7 +87,7 @@ export const LoginPage = (_props: { path?: string }) => {
 
         const { access_token, profile } = response.data;
 
-        TokenManager.setApiToken(access_token)
+        TokenManager.setApiToken(access_token);
         localStorage.setItem("role", profile.kind);
         localStorage.setItem("userId", String(profile.userId));
         localStorage.setItem("firstName", profile.firstName);
@@ -171,6 +180,8 @@ export const LoginPage = (_props: { path?: string }) => {
               {mode === "login" && (
                 <>
                   <h2 class="login-card__title">Войдите в аккаунт</h2>
+
+                  {roleSwitch}
 
                   <Field
                     id="login-name"
