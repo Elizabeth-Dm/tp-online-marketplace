@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
@@ -26,20 +27,42 @@ const productImages: Record<number, string> = {
 export function OrdersPage(_props: { path?: string }) {
   const [ordersList, setOrdersList] = useState<OrderData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [activeFilter, setActiveFilter] = useState<OrderStatus | "all">("all");
   const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
 
   useEffect(() => {
-    getOrders().then((data) => {
-      setOrdersList(data.data);
-      setIsLoading(false);
-    });
+    let isActive = true;
+
+    getOrders()
+      .then((response) => {
+        if (isActive) {
+          setOrdersList(response.data);
+        }
+      })
+      .catch((error) => {
+        console.error("Ошибка загрузки заказов:", error);
+
+        if (isActive) {
+          setLoadError(true);
+          setOrdersList([]);
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const filteredOrders =
     activeFilter === "all"
       ? ordersList
-      : ordersList.filter((o) => o.status === activeFilter);
+      : ordersList.filter((order) => order.status === activeFilter);
 
   return (
     <div class="orders-page">
@@ -54,25 +77,58 @@ export function OrdersPage(_props: { path?: string }) {
 
             <div class="orders__filters">
               <button
-                class={`orders__filter ${activeFilter === "all" ? "orders__filter--active" : ""}`}
+                type="button"
+                class={`orders__filter ${
+                  activeFilter === "all" ? "orders__filter--active" : ""
+                }`}
                 onClick={() => setActiveFilter("all")}
               >
                 Все
               </button>
+
               <button
-                class={`orders__filter ${activeFilter === "awaitPayment" ? "orders__filter--active" : ""}`}
+                type="button"
+                class={`orders__filter ${
+                  activeFilter === "awaitPayment"
+                    ? "orders__filter--active"
+                    : ""
+                }`}
                 onClick={() => setActiveFilter("awaitPayment")}
               >
                 Ожидают оплаты
               </button>
+
               <button
-                class={`orders__filter ${activeFilter === "delivering" ? "orders__filter--active" : ""}`}
+                type="button"
+                class={`orders__filter ${
+                  activeFilter === "awaitShipment"
+                    ? "orders__filter--active"
+                    : ""
+                }`}
+                onClick={() => setActiveFilter("awaitShipment")}
+              >
+                Ожидают отправки
+              </button>
+
+              <button
+                type="button"
+                class={`orders__filter ${
+                  activeFilter === "delivering"
+                    ? "orders__filter--active"
+                    : ""
+                }`}
                 onClick={() => setActiveFilter("delivering")}
               >
                 В пути
               </button>
+
               <button
-                class={`orders__filter ${activeFilter === "complete" ? "orders__filter--active" : ""}`}
+                type="button"
+                class={`orders__filter ${
+                  activeFilter === "complete"
+                    ? "orders__filter--active"
+                    : ""
+                }`}
                 onClick={() => setActiveFilter("complete")}
               >
                 Получены
@@ -81,9 +137,17 @@ export function OrdersPage(_props: { path?: string }) {
 
             <div class="orders__list">
               {isLoading ? (
-                <div class="orders__message">Загрузка заказов...</div>
+                <div class="orders__message">
+                  Загрузка заказов...
+                </div>
+              ) : loadError ? (
+                <div class="orders__message">
+                  Не удалось загрузить заказы. Попробуйте обновить страницу.
+                </div>
               ) : filteredOrders.length === 0 ? (
-                <div class="orders__message">В этой категории пока нет заказов</div>
+                <div class="orders__message">
+                  В этой категории пока нет заказов
+                </div>
               ) : (
                 filteredOrders.map((order) => (
                   <article class="order-card" key={order.id}>
@@ -91,18 +155,24 @@ export function OrdersPage(_props: { path?: string }) {
                       <div
                         class="order-card__image"
                         style={{
-                          backgroundImage: productImages[order.productId] ? `url(${productImages[order.productId]})` : "none"
+                          backgroundImage: productImages[order.productId]
+                            ? `url(${productImages[order.productId]})`
+                            : "none",
                         }}
-                      ></div>
+                      />
 
                       <div class="order-card__info">
                         <h2 class="order-card__name">
                           {order.productName}
                         </h2>
+
                         <p class="order-card__details">
                           Заказ №{order.id} · {order.sellerName}
                         </p>
-                        <span class={`order-card__status order-card__status--${order.status}`}>
+
+                        <span
+                          class={`order-card__status order-card__status--${order.status}`}
+                        >
                           {statusLabels[order.status]}
                         </span>
                       </div>
@@ -119,11 +189,17 @@ export function OrdersPage(_props: { path?: string }) {
 
                       <div class="order-card__actions">
                         {order.status === "awaitPayment" && (
-                          <Button variant="primary">Оплатить</Button>
+                          <Button variant="primary">
+                            Оплатить
+                          </Button>
                         )}
+
                         {order.status === "delivering" && (
-                          <Button variant="primary">Подтвердить получение</Button>
+                          <Button variant="primary">
+                            Подтвердить получение
+                          </Button>
                         )}
+
                         {order.status === "complete" && (
                           <Button
                             variant="secondary"

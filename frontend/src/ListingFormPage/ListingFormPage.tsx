@@ -1,12 +1,21 @@
+
 import { useEffect, useState } from "preact/hooks";
-import type { ProductKind } from "../../types.gen";
+import type {
+  ProductKind,
+  CreateProductRequest,
+  EditProductRequest,
+} from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
 import { Input } from "../components/Input/Input";
 import { Textarea } from "../components/Textarea/Textarea";
 import "../styles/seller.scss";
-import { createProduct, editProduct, getProductById } from "../api/methods/products";
+import {
+  createProduct,
+  editProduct,
+  getProductById,
+} from "../api/methods/products";
 
 const KINDS: { value: ProductKind; label: string }[] = [
   { value: "collectible", label: "Коллекционное" },
@@ -16,8 +25,12 @@ const KINDS: { value: ProductKind; label: string }[] = [
 ];
 
 export function ListingFormPage(_props: { path?: string }) {
-  const isEdit = window.location.pathname.replace(/\/$/, "") === "/seller/edit";
-  const id = Number(new URLSearchParams(window.location.search).get("id") ?? 0);
+  const isEdit =
+    window.location.pathname.replace(/\/$/, "") === "/seller/edit";
+
+  const id = Number(
+    new URLSearchParams(window.location.search).get("id") ?? 0,
+  );
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -25,44 +38,83 @@ export function ListingFormPage(_props: { path?: string }) {
   const [dealType, setDealType] = useState<"auction" | "default">("auction");
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isEdit) return;
 
-    getProductById(id).then(({ data }) => {
-      if (!data) return
+    if (!Number.isInteger(id) || id <= 0) {
+      setError("Не удалось определить объявление");
+      return;
+    }
 
-      setName(data.name);
-      setDescription(data.description);
-      setKind(data.kind);
-      setDealType(data.type === "auction" ? "auction" : "default");
-      setPrice(String(data.type === "auction" ? data.lastBidPrice : data.price));
-    });
+    getProductById(id)
+      .then(({ data }) => {
+        if (!data) {
+          setError("Объявление не найдено");
+          return;
+        }
+
+        setName(data.name);
+        setDescription(data.description);
+        setKind(data.kind);
+        setDealType(data.type === "auction" ? "auction" : "default");
+        setPrice(
+          String(data.type === "auction" ? data.lastBidPrice : data.price),
+        );
+      })
+      .catch((error) => {
+        console.error("Ошибка загрузки объявления:", error);
+        setError("Не удалось загрузить объявление");
+      });
   }, []);
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
-    if (!name.trim() || !(Number(price) > 0)) {
-      setError("Укажите название и цену больше нуля");
+    if (!name.trim() || !description.trim() || !(Number(price) > 0)) {
+      setError("Заполните название, описание и укажите цену больше нуля");
       return;
     }
 
-    const payload = {
-      name: name.trim(),
-      description: description.trim(),
-      kind,
-      type: dealType,
-      price: Number(price),
-    };
-
-    if (isEdit) {
-      await editProduct(id, payload);
-    } else {
-      await createProduct(payload);
+    if (isEdit && (!Number.isInteger(id) || id <= 0)) {
+      setError("Не удалось определить объявление");
+      return;
     }
 
-    // window.location.href = "/seller";
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      if (isEdit) {
+        const payload: EditProductRequest = {
+          name: name.trim(),
+          description: description.trim(),
+          price: Number(price),
+        };
+
+        await editProduct(id, payload);
+      } else {
+        const payload: CreateProductRequest = {
+          name: name.trim(),
+          description: description.trim(),
+          kind,
+          price: Number(price),
+          photos: [],
+          sellerAvatarUrl: "",
+          sellerName: "Продавец",
+        };
+
+        await createProduct(payload);
+      }
+
+      window.location.href = "/seller";
+    } catch (error) {
+      console.error("Ошибка сохранения объявления:", error);
+      setError("Не удалось сохранить объявление. Попробуйте ещё раз.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -94,7 +146,11 @@ export function ListingFormPage(_props: { path?: string }) {
                 <Textarea
                   placeholder="Расскажите о товаре"
                   value={description}
-                  onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
+                  onInput={(e) =>
+                    setDescription(
+                      (e.target as HTMLTextAreaElement).value,
+                    )
+                  }
                 />
               </label>
 
@@ -103,7 +159,9 @@ export function ListingFormPage(_props: { path?: string }) {
                 <select
                   class="seller-form__select"
                   value={kind}
-                  onChange={(e) => setKind(e.currentTarget.value as ProductKind)}
+                  onChange={(e) =>
+                    setKind(e.currentTarget.value as ProductKind)
+                  }
                 >
                   {KINDS.map(({ value, label }) => (
                     <option key={value} value={value}>
@@ -119,7 +177,9 @@ export function ListingFormPage(_props: { path?: string }) {
                   class="seller-form__select"
                   value={dealType}
                   onChange={(e) =>
-                    setDealType(e.currentTarget.value as "auction" | "default")
+                    setDealType(
+                      e.currentTarget.value as "auction" | "default",
+                    )
                   }
                 >
                   <option value="auction">Аукцион</option>
@@ -128,7 +188,11 @@ export function ListingFormPage(_props: { path?: string }) {
               </label>
 
               <label class="seller-form__field">
-                <span>{dealType === "auction" ? "Начальная цена, ₽" : "Цена, ₽"}</span>
+                <span>
+                  {dealType === "auction"
+                    ? "Начальная цена, ₽"
+                    : "Цена, ₽"}
+                </span>
                 <Input
                   type="number"
                   min="0"
@@ -138,7 +202,9 @@ export function ListingFormPage(_props: { path?: string }) {
                 />
               </label>
 
-              {error && <p class="seller-form__error">{error}</p>}
+              {error && (
+                <p class="seller-form__error">{error}</p>
+              )}
 
               <div class="seller-form__actions">
                 <Button
@@ -148,7 +214,14 @@ export function ListingFormPage(_props: { path?: string }) {
                 >
                   Отмена
                 </Button>
-                <Button type="submit">{isEdit ? "Сохранить" : "Создать"}</Button>
+
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting
+                    ? "Сохранение..."
+                    : isEdit
+                      ? "Сохранить"
+                      : "Создать"}
+                </Button>
               </div>
             </form>
           </div>

@@ -25,59 +25,79 @@ export function ReviewModal({
 }: ReviewModalProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      alert("Пожалуйста, поставьте оценку");
+      setError("Пожалуйста, поставьте оценку");
       return;
     }
 
-    await sendReview({
-      productId,
-      rating,
-      comment,
-    });
+    setError("");
+    setIsSubmitting(true);
 
-    addReview(productId, {
-      firstName: "Вы",
-      lastName: "",
-      rating,
-      comment: comment.trim(),
-    });
+    try {
+      await sendReview({
+        productId,
+        rating,
+        comment: comment.trim(),
+      });
 
-    onSent?.();
-    onClose();
-    setRating(0);
-    setComment("");
+      addReview(productId, {
+        firstName: "Вы",
+        lastName: "",
+        rating,
+        comment: comment.trim(),
+      });
+
+      onSent?.();
+      setRating(0);
+      setComment("");
+      onClose();
+    } catch (error) {
+      console.error("Ошибка отправки отзыва:", error);
+      setError("Не удалось отправить отзыв. Попробуйте ещё раз.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div class="review-modal">
-      <div class="review-modal__overlay" onClick={onClose}></div>
+      <div
+        class="review-modal__overlay"
+        onClick={onClose}
+      />
 
       <div class="review-modal__content">
         <h2 class="review-modal__title">Оставьте отзыв</h2>
 
         <div class="review-modal__product">
-          <div class="review-modal__image"></div>
+          <div class="review-modal__image" />
+
           <div class="review-modal__info">
             <h3 class="review-modal__name">{productName}</h3>
-            {orderId !== undefined && (
-              <p class="review-modal__order">Заказ № {orderId}</p>
-            )}
+
+            <p class="review-modal__order">
+              Заказ № {orderId}
+            </p>
           </div>
         </div>
 
         <div class="review-modal__field">
           <span class="review-modal__label">Ваша оценка</span>
+
           <div class="review-modal__stars">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
                 type="button"
-                class={`review-modal__star ${rating >= star ? "review-modal__star--active" : ""}`}
+                class={`review-modal__star ${
+                  rating >= star ? "review-modal__star--active" : ""
+                }`}
                 onClick={() => setRating(star)}
               >
                 ★
@@ -88,20 +108,38 @@ export function ReviewModal({
 
         <div class="review-modal__field">
           <span class="review-modal__label">Комментарий</span>
+
           <Textarea
             class="review-modal__textarea"
             placeholder="Расскажите о товаре и продавце"
             value={comment}
-            onInput={(e) => setComment((e.target as HTMLTextAreaElement).value)}
+            onInput={(e) =>
+              setComment((e.target as HTMLTextAreaElement).value)
+            }
           />
         </div>
 
+        {error && (
+          <p class="review-modal__error">{error}</p>
+        )}
+
         <div class="review-modal__actions">
-          <Button variant="secondary" class="review-modal__btn-cancel" onClick={onClose}>
+          <Button
+            variant="secondary"
+            class="review-modal__btn-cancel"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
             Отмена
           </Button>
-          <Button variant="primary" class="review-modal__btn-submit" onClick={handleSubmit}>
-            Отправить
+
+          <Button
+            variant="primary"
+            class="review-modal__btn-submit"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Отправка..." : "Отправить"}
           </Button>
         </div>
       </div>

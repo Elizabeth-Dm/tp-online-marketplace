@@ -18,15 +18,21 @@ export function ReviewsPage() {
   useEffect(() => {
     let isMounted = true;
 
+    setIsLoading(true);
+    setError("");
+
     getProductReviews(productId)
       .then((response) => {
         if (isMounted) {
           setReviews(response.data);
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error("Ошибка загрузки отзывов:", error);
+
         if (isMounted) {
           setError("Не удалось загрузить отзывы");
+          setReviews([]);
         }
       })
       .finally(() => {
@@ -55,7 +61,10 @@ export function ReviewsPage() {
       <Header />
 
       <main class="reviews-page__main">
-        <a href="/product" class="reviews-page__back">
+        <a
+          href={`/product?id=${productId}`}
+          class="reviews-page__back"
+        >
           ← К товару
         </a>
 
@@ -69,6 +78,7 @@ export function ReviewsPage() {
             <span class="reviews-page__rating-value">
               ★ {averageText}
             </span>
+
             <span class="reviews-page__rating-count">
               {reviews.length} отзывов
             </span>
@@ -77,7 +87,9 @@ export function ReviewsPage() {
 
         <section class="reviews-page__list">
           {isLoading && (
-            <p class="reviews-page__message">Загрузка отзывов...</p>
+            <p class="reviews-page__message">
+              Загрузка отзывов...
+            </p>
           )}
 
           {!isLoading && error && (
@@ -92,8 +104,11 @@ export function ReviewsPage() {
 
           {!isLoading &&
             !error &&
-            reviews.map((review, i) => (
-              <ReviewItem key={`${i}-${review.firstName}-${review.rating}`} review={review} />
+            reviews.map((review, index) => (
+              <ReviewItem
+                key={`${index}-${review.firstName}-${review.rating}`}
+                review={review}
+              />
             ))}
         </section>
       </main>

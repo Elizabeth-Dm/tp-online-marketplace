@@ -1,4 +1,5 @@
-﻿import { useState } from "preact/hooks";
+﻿
+import { useState } from "preact/hooks";
 import { Header } from "../components/Header/Header";
 import { AuctionPanel } from "../components/AuctionPanel/AuctionPanel";
 import { Avatar } from "../components/Avatar/Avatar";
@@ -14,6 +15,7 @@ import { ReviewItem } from "../components/ReviewItem/ReviewItem";
 import { ReviewModal } from "../components/ReviewModal/ReviewModal";
 import { productCard, type Question } from "../data/productCard";
 import { getReviews } from "../data/reviewsCache";
+import { askQuestionForProduct } from "../api/methods/products";
 import "./ProductPage.scss";
 
 export function ProductPage() {
@@ -33,6 +35,7 @@ export function ProductPage() {
   const [reviews, setReviews] = useState(() => getReviews(id));
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [questionError, setQuestionError] = useState("");
 
   const averageRating = reviews.length
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
@@ -43,11 +46,33 @@ export function ProductPage() {
     maximumFractionDigits: 1,
   });
 
-  const addQuestion = (text: string) => {
-    setQuestions((prev) => [
-      ...prev,
-      { id: Date.now(), author: "Вы", text, answer: "" },
-    ]);
+  const addQuestion = async (text: string) => {
+    const questionText = text.trim();
+
+    if (!questionText) {
+      return;
+    }
+
+    try {
+      setQuestionError("");
+
+      await askQuestionForProduct(id, {
+        question: questionText,
+      });
+
+      setQuestions((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          author: "Вы",
+          text: questionText,
+          answer: "",
+        },
+      ]);
+    } catch (error) {
+      console.error("Ошибка отправки вопроса:", error);
+      setQuestionError("Не удалось отправить вопрос. Попробуйте ещё раз.");
+    }
   };
 
   return (
@@ -132,7 +157,10 @@ export function ProductPage() {
 
             <div class="product-page__list">
               {reviews.map((review, i) => (
-                <ReviewItem key={`${i}-${review.firstName}-${review.rating}`} review={review} />
+                <ReviewItem
+                  key={`${i}-${review.firstName}-${review.rating}`}
+                  review={review}
+                />
               ))}
             </div>
 
@@ -161,6 +189,10 @@ export function ProductPage() {
             </div>
 
             <QuestionForm onSubmit={addQuestion} />
+
+            {questionError && (
+              <p class="product-page__error">{questionError}</p>
+            )}
           </Card>
         </div>
       </main>

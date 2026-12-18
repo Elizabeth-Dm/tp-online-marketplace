@@ -1,11 +1,18 @@
-﻿import { useState } from "preact/hooks";
+﻿
+import { useState } from "preact/hooks";
 import { Button } from "../components/Button/Button";
 import { Field } from "../components/Field/Field";
+import { authUser, regUser } from "../api/methods/account";
 import "./LoginPage.scss";
 import heroImage from "../assets/images/login.png";
 
 type Mode = "login" | "register" | "forgot";
 type Role = "buyer" | "seller";
+
+const getInputValue = (id: string) => {
+  const input = document.getElementById(id) as HTMLInputElement | null;
+  return input?.value.trim() ?? "";
+};
 
 export const LoginPage = (_props: { path?: string }) => {
   const [mode, setMode] = useState<Mode>("login");
@@ -13,33 +20,92 @@ export const LoginPage = (_props: { path?: string }) => {
   const [emailSent, setEmailSent] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
 
-  const handleSubmit = (e: Event) => {
+  const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
-    if (mode === "login" || mode === "register") {
-      try {
-        localStorage.setItem("role", role);
-      } catch {
-        
-      }
-      window.location.href = "/account";
-      return;
-    }
+    try {
+      if (mode === "login") {
+        const login = getInputValue("login-name");
+        const password = getInputValue("login-pass");
 
-    if (mode === "forgot") {
-      const emailInput = document.getElementById(
-        "forgot-email",
-      ) as HTMLInputElement | null;
+        if (!login || !password) {
+          alert("Заполните логин и пароль");
+          return;
+        }
 
-      const email = emailInput?.value.trim() ?? "";
+        const response = await authUser({
+          login: role === "seller" ? "seller" : login,
+          password,
+        });
 
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert("Введите корректный адрес электронной почты");
+        const { access_token, profile } = response.data;
+
+        localStorage.setItem("access_token", access_token);
+        localStorage.setItem("role", profile.kind);
+        localStorage.setItem("userId", String(profile.userId));
+        localStorage.setItem("firstName", profile.firstName);
+        localStorage.setItem("lastName", profile.lastName);
+
+        window.location.href = "/account";
         return;
       }
 
-      setSentEmail(email);
-      setEmailSent(true);
+      if (mode === "register") {
+        const firstName = getInputValue("reg-first-name");
+        const lastName = getInputValue("reg-last-name");
+        const login = getInputValue("reg-login");
+        const password = getInputValue("reg-pass");
+        const repeatPassword = getInputValue("reg-repeat");
+
+        if (!firstName || !lastName || !login || !password || !repeatPassword) {
+          alert("Заполните все поля");
+          return;
+        }
+
+        if (password.length < 8) {
+          alert("Пароль должен содержать минимум 8 символов");
+          return;
+        }
+
+        if (password !== repeatPassword) {
+          alert("Пароли не совпадают");
+          return;
+        }
+
+        const response = await regUser({
+          firstName,
+          lastName,
+          login,
+          password,
+          kind: role,
+        });
+
+        const { access_token, profile } = response.data;
+
+        localStorage.setItem("access_token", access_token);
+        localStorage.setItem("role", profile.kind);
+        localStorage.setItem("userId", String(profile.userId));
+        localStorage.setItem("firstName", profile.firstName);
+        localStorage.setItem("lastName", profile.lastName);
+
+        window.location.href = "/account";
+        return;
+      }
+
+      if (mode === "forgot") {
+        const email = getInputValue("forgot-email");
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          alert("Введите корректный адрес электронной почты");
+          return;
+        }
+
+        setSentEmail(email);
+        setEmailSent(true);
+      }
+    } catch (error) {
+      console.error("Ошибка авторизации:", error);
+      alert("Не удалось выполнить операцию. Попробуйте ещё раз.");
     }
   };
 
@@ -108,6 +174,8 @@ export const LoginPage = (_props: { path?: string }) => {
             <form class="login-card__form" onSubmit={handleSubmit}>
               {mode === "login" && (
                 <>
+                  <h2 class="login-card__title">Войдите в аккаунт</h2>
+
                   {roleSwitch}
 
                   <Field
@@ -159,6 +227,18 @@ export const LoginPage = (_props: { path?: string }) => {
                   <h2 class="login-card__title">Создайте аккаунт</h2>
 
                   {roleSwitch}
+
+                  <Field
+                    id="reg-first-name"
+                    label="Имя"
+                    placeholder="Введите имя"
+                  />
+
+                  <Field
+                    id="reg-last-name"
+                    label="Фамилия"
+                    placeholder="Введите фамилию"
+                  />
 
                   <Field
                     id="reg-login"
