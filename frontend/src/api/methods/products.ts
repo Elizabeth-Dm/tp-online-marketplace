@@ -11,7 +11,7 @@ export async function getProductById(id: number): Promise<AxiosResponse<ProductD
 
 export async function getProducts(_params: ProductParams): Promise<AxiosResponse<ProductData[]>> {
     // return client.get("/catalog/products", {data: params})
-    return fakeAxiosResponse(catalogProducts);
+    return fakeAxiosResponse([]);
 }
 
 export async function getSellerProducts(): Promise<AxiosResponse<ProductData[]>> {
