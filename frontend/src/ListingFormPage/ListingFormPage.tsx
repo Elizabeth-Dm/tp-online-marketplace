@@ -114,12 +114,13 @@ export function ListingFormPage(_props: { path?: string }) {
           photos: [],
           sellerAvatarUrl: "",
           sellerName: "Продавец",
+          isAuction: dealType == "auction",
         };
 
-        await createProduct(payload);
+        await createProduct(payload, []);
       }
 
-      window.location.href = "/seller";
+      // window.location.href = "/seller";
     } catch (error) {
       console.error("Ошибка сохранения объявления:", error);
       setError("Не удалось сохранить объявление. Попробуйте ещё раз.");

@@ -15,7 +15,7 @@ pub struct CredentialsData {
 #[serde(rename = "camelCase")]
 pub struct SuccessAuthData {
     pub profile: ProfileData,
-    pub access_token: Uuid,
+    pub access_token: String,
 }
 
 #[derive(ToSchema, Deserialize)]

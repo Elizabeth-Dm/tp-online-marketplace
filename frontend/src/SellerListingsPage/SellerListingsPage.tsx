@@ -35,21 +35,16 @@ export function SellerListingsPage(_props: { path?: string }) {
             </div>
 
             <div class="seller__list">
-              {listings.map((item, index) => {
+              {listings.map((item) => {
                 const isAuction = item.type === "auction";
                 const price = isAuction
                   ? item.lastBidPrice
                   : item.price;
 
-                const productId =
-                  "id" in item && typeof item.id === "number"
-                    ? item.id
-                    : null;
-
                 return (
                   <article
                     class="seller-item"
-                    key={productId ?? index}
+                    key={item.id}
                   >
                     <div
                       class="seller-item__image"
@@ -83,13 +78,12 @@ export function SellerListingsPage(_props: { path?: string }) {
                       </span>
 
                       <div class="seller-item__actions">
-                        {productId !== null && (
                           <>
                             <Button
                               variant="secondary"
                               onClick={() =>
                                 (window.location.href =
-                                  `/seller/edit?id=${productId}`)
+                                  `/seller/edit?id=${item.id}`)
                               }
                             >
                               Редактировать
@@ -99,14 +93,13 @@ export function SellerListingsPage(_props: { path?: string }) {
                               <Button
                                 onClick={() =>
                                   (window.location.href =
-                                    `/seller/bids?id=${productId}`)
+                                    `/seller/bids?id=${item.id}`)
                                 }
                               >
                                 Ставки
                               </Button>
                             )}
                           </>
-                        )}
                       </div>
                     </div>
                   </article>

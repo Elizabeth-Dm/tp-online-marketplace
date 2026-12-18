@@ -34,15 +34,15 @@ pub struct CreateProductRequest {
 
     pub photos: Vec<String>,
     pub price: u64,
+    pub is_auction: bool,
 }
 
 #[derive(ToSchema, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EditProductRequest {
-    pub name: String,
-    pub description: String,
-
-    pub price: u64,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub price: Option<u64>,
 }
 
 #[derive(ToSchema, Deserialize)]
@@ -52,4 +52,9 @@ pub struct SendReviewRequest {
     pub rating: u8,
 
     pub comment: String,
+}
+
+#[derive(serde::Deserialize)]
+pub struct EditProductQuery {
+    pub id: i64,
 }

@@ -5,6 +5,7 @@ import { Field } from "../components/Field/Field";
 import { authUser, regUser } from "../api/methods/account";
 import "./LoginPage.scss";
 import heroImage from "../assets/images/login.png";
+import { TokenManager } from "../api/token-manager";
 
 type Mode = "login" | "register" | "forgot";
 type Role = "buyer" | "seller";
@@ -34,13 +35,13 @@ export const LoginPage = (_props: { path?: string }) => {
         }
 
         const response = await authUser({
-          login: role === "seller" ? "seller" : login,
+          login,
           password,
         });
 
         const { access_token, profile } = response.data;
 
-        localStorage.setItem("access_token", access_token);
+        TokenManager.setApiToken(access_token)
         localStorage.setItem("role", profile.kind);
         localStorage.setItem("userId", String(profile.userId));
         localStorage.setItem("firstName", profile.firstName);
@@ -62,11 +63,6 @@ export const LoginPage = (_props: { path?: string }) => {
           return;
         }
 
-        if (password.length < 8) {
-          alert("Пароль должен содержать минимум 8 символов");
-          return;
-        }
-
         if (password !== repeatPassword) {
           alert("Пароли не совпадают");
           return;
@@ -82,7 +78,7 @@ export const LoginPage = (_props: { path?: string }) => {
 
         const { access_token, profile } = response.data;
 
-        localStorage.setItem("access_token", access_token);
+        TokenManager.setApiToken(access_token)
         localStorage.setItem("role", profile.kind);
         localStorage.setItem("userId", String(profile.userId));
         localStorage.setItem("firstName", profile.firstName);
@@ -104,7 +100,7 @@ export const LoginPage = (_props: { path?: string }) => {
         setEmailSent(true);
       }
     } catch (error) {
-      console.error("Ошибка авторизации:", error);
+      console.error("Ошибка:", error);
       alert("Не удалось выполнить операцию. Попробуйте ещё раз.");
     }
   };
@@ -175,8 +171,6 @@ export const LoginPage = (_props: { path?: string }) => {
               {mode === "login" && (
                 <>
                   <h2 class="login-card__title">Войдите в аккаунт</h2>
-
-                  {roleSwitch}
 
                   <Field
                     id="login-name"

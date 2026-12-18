@@ -2,77 +2,54 @@
 
 use crate::schemas::product::{ListProductsCategory, ProductParams};
 
+pub(super) const PRODUCT_SELECT: &str = r#"
+    SELECT
+        p.id, p.name, p.description, p.kind, p.status,
+        p.seller_name, p.seller_avatar_url, p.photos,
+        p.price, p.rating, p.reviews_count,
+        p.last_bid_price, p.bids_count, p.auction_end_date,
+        COALESCE(
+            json_agg(
+                json_build_object('question', q.question, 'answer', q.answer)
+                ORDER BY q.id
+            ) FILTER (WHERE q.id IS NOT NULL),
+            '[]'::json
+        ) AS questions_json
+    FROM products p
+    LEFT JOIN product_questions q ON q.product_id = p.id
+"#;
+
 pub struct CatalogFilter;
 
 impl CatalogFilter {
     pub fn build_filtered_query(params: ProductParams) -> QueryBuilder<Postgres> {
-        let mut query_builder: QueryBuilder<Postgres> = QueryBuilder::new(
-            r#"
-            SELECT
-                p.id, p.name, p.description, p.kind, p.status,
-                p.seller_name, p.seller_avatar_url, p.photos,
-                p.price, p.rating, p.reviews_count,
-                p.last_bid_price, p.bids_count, p.auction_end_date,
-                COALESCE(
-                    json_agg(
-                        json_build_object('question', q.question, 'answer', q.answer)
-                    ) FILTER (WHERE q.id IS NOT NULL), '[]'
-                ) as questions_json
-            FROM products p
-            LEFT JOIN product_questions q ON q.product_id = p.id
-            "#,
-        );
+        let mut qb: QueryBuilder<Postgres> = QueryBuilder::new(PRODUCT_SELECT);
+        qb.push(" WHERE 1 = 1 ");
 
-        let mut has_where = false;
-
-        if let Some(cat) = params.category {
-            if cat != ListProductsCategory::All {
-                query_builder.push(" WHERE p.kind = ");
-                query_builder.push_bind(cat.as_ref());
-                has_where = true;
-            }
+        if let Some(cat) = params.category.filter(|c| *c != ListProductsCategory::All) {
+            qb.push(" AND p.kind = ").push_bind(cat.as_ref().to_owned());
         }
 
         if let Some(from) = params.price_from {
-            if has_where {
-                query_builder.push(" AND ");
-            } else {
-                query_builder.push(" WHERE ");
-                has_where = true;
-            }
-            query_builder.push(" COALESCE(p.last_bid_price, p.price) >= ");
-            query_builder.push_bind(from);
+            qb.push(" AND COALESCE(p.last_bid_price, p.price) >= ")
+                .push_bind(from);
         }
 
         if let Some(to) = params.price_to {
-            if has_where {
-                query_builder.push(" AND ");
-            } else {
-                query_builder.push(" WHERE ");
-                has_where = true;
-            }
-            query_builder.push(" COALESCE(p.last_bid_price, p.price) <= ");
-            query_builder.push_bind(to);
+            qb.push(" AND COALESCE(p.last_bid_price, p.price) <= ")
+                .push_bind(to);
         }
 
-        if let Some(types) = params.sales_type {
-            if !types.is_empty() {
-                if has_where {
-                    query_builder.push(" AND ");
-                } else {
-                    query_builder.push(" WHERE ");
-                    has_where = true;
-                }
-                query_builder.push(" p.status IN (");
-                let mut separated = query_builder.separated(", ");
-                for t in types {
-                    separated.push_bind(t.as_ref());
-                }
-                query_builder.push(")");
+        if let Some(types) = params.sales_type.filter(|t| !t.is_empty()) {
+            qb.push(" AND p.status IN (");
+            let mut separated = qb.separated(", ");
+            for t in types {
+                separated.push_bind(t.as_ref().to_owned());
             }
+            qb.push(")");
         }
 
-        query_builder.push(" GROUP BY p.id ORDER BY p.id DESC ");
-        query_builder
+        qb.push(" GROUP BY p.id ORDER BY p.id DESC");
+        qb
     }
 }

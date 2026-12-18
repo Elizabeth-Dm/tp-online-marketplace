@@ -28,6 +28,7 @@ export type AuctionProductData = BaseProductData & {
 
 export type BaseProductData = {
     description: string;
+    id: number;
     kind: ProductKind;
     name: string;
     photos: Array<string>;
@@ -46,6 +47,7 @@ export type CreateOrderRequest = {
 
 export type CreateProductRequest = {
     description: string;
+    isAuction: boolean;
     kind: ProductKind;
     name: string;
     photos: Array<string>;
@@ -66,9 +68,9 @@ export type DefaultProductData = BaseProductData & {
 };
 
 export type EditProductRequest = {
-    description: string;
-    name: string;
-    price: number;
+    description?: string | null;
+    name?: string | null;
+    price?: number | null;
 };
 
 export type ListProductsCategory = 'all' | 'collectible' | 'home' | 'electronic' | 'clothing';

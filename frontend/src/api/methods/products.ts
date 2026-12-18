@@ -1,37 +1,71 @@
-import type { AxiosResponse } from "axios";
-import type { AnswerQuestionRequest, AskQuestionRequest, CreateProductRequest, EditProductRequest, ProductData, ProductParams } from "../../../types.gen";
-import { catalogProducts } from "../../data/catalog";
-import { fakeAxiosResponse } from "../helpers";
-import { sellerListings } from "../../data/seller";
-// import { client } from "../client";
+import axios, { type AxiosResponse } from "axios";
+import type {
+    AnswerQuestionRequest,
+    AskQuestionRequest,
+    CreateProductRequest,
+    EditProductRequest,
+    ProductData,
+    ProductParams,
+} from "../../../types.gen";
+import { client } from "../client";
 
 export async function getProductById(id: number): Promise<AxiosResponse<ProductData | undefined>> {
-    return fakeAxiosResponse(catalogProducts[id - 1]);
+    try {
+        return await client.get(`/catalog/products/${id}`);
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+            return {
+                ...error.response,
+                data: undefined,
+            };
+        }
+        throw error;
+    }
 }
 
-export async function getProducts(_params: ProductParams): Promise<AxiosResponse<ProductData[]>> {
-    // return client.get("/catalog/products", {data: params})
-    return fakeAxiosResponse(catalogProducts);
+export async function getProducts(params: ProductParams): Promise<AxiosResponse<ProductData[]>> {
+    return client.get("/catalog/products", { params });
 }
 
 export async function getSellerProducts(): Promise<AxiosResponse<ProductData[]>> {
-    // return client.get("/catalog/products", {data: params})
-    return fakeAxiosResponse(sellerListings);
+    return client.get("/catalog/my-products");
 }
 
-export async function askQuestionForProduct(_id: number, _data: AskQuestionRequest): Promise<AxiosResponse<null>> {
-    return fakeAxiosResponse(null);
+export async function askQuestionForProduct(
+    id: number,
+    data: AskQuestionRequest,
+): Promise<AxiosResponse<null>> {
+    return await client.post(`/catalog/products/${id}/questions`, data)
 }
 
-export async function answerToQuestionForProduct({product_id: _p, question_id: _q, data: _d}: {product_id: number, question_id:number, data: AnswerQuestionRequest}): Promise<AxiosResponse<null>> {
-    return fakeAxiosResponse(null);
+export async function answerToQuestionForProduct({
+    product_id,
+    question_id,
+    data,
+}: {
+    product_id: number;
+    question_id: number;
+    data: AnswerQuestionRequest;
+}): Promise<AxiosResponse<null>> {
+    return await client.post(`/catalog/products/${product_id}/questions/${question_id}/answer`, data)
 }
 
-export async function createProduct(_data: CreateProductRequest): Promise<AxiosResponse<ProductData>> {
-    return fakeAxiosResponse(catalogProducts[0]);
+export async function createProduct(data: CreateProductRequest, images: Blob[]): Promise<AxiosResponse<ProductData>> {
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(data));
+
+    images.forEach((image, index) => {
+        formData.append("images", image, `image-${index}`);
+    });
+
+    return client.post("/catalog/create-product", formData, {
+        headers: { "Content-Type": "multipart/form-data"}
+    });
 }
 
-export async function editProduct(_id: number, _data: EditProductRequest): Promise<AxiosResponse<null>> {
-    // return client.put("/catalog/edit-product", data)
-    return fakeAxiosResponse(null);
+export async function editProduct(
+    id: number,
+    data: EditProductRequest,
+): Promise<AxiosResponse<null>> {
+    return await client.put("/catalog/edit-product", data, { params: { id } })
 }

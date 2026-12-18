@@ -1,5 +1,5 @@
 ﻿use chrono::Utc;
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{PgPool, Postgres};
 
 pub enum BidResult {
     Success,
@@ -13,6 +13,7 @@ pub struct BidService {
     db: PgPool,
 }
 
+#[derive(sqlx::FromRow)]
 struct ProductBidValidationData {
     status: String,
     last_bid_price: Option<i64>,
@@ -31,9 +32,9 @@ impl BidService {
         user_id: i64,
         amount: u64,
     ) -> Result<BidResult, sqlx::Error> {
-        let mut tx: Transaction<'_, Postgres> = self.db.begin().await?;
+        let mut tx = self.db.begin().await?;
 
-        let product_row = sqlx::query_as::<Postgres, ProductBidValidationData>(
+        let Some(product) = sqlx::query_as::<Postgres, ProductBidValidationData>(
             r#"
             SELECT status, last_bid_price, price, auction_end_date
             FROM products
@@ -43,74 +44,54 @@ impl BidService {
         )
         .bind(product_id)
         .fetch_optional(&mut *tx)
-        .await?;
-
-        let product = match product_row {
-            Some(p) => p,
-            None => return Ok(BidResult::ProductNotFound),
+        .await?
+        else {
+            return Ok(BidResult::ProductNotFound);
         };
 
         if product.status != "Auction" {
             return Ok(BidResult::NotAnAuction);
         }
 
-        if let Some(end_date) = product.auction_end_date {
-            if end_date < Utc::now() {
-                return Ok(BidResult::AuctionEnded);
-            }
+        if product.auction_end_date.is_some_and(|end| end < Utc::now()) {
+            return Ok(BidResult::AuctionEnded);
         }
 
-        let current_price = product.last_bid_price.unwrap_or(product.price) as u64;
-        let min_required = if current_price == 0 {
-            1
-        } else {
-            current_price + 1
-        };
+        let current_price = product.last_bid_price.unwrap_or(product.price).max(0) as u64;
+        let min_required = current_price.saturating_add(1);
 
         if amount < min_required {
             return Ok(BidResult::BidTooLow { min_required });
         }
 
+        let amount_i64 = i64::try_from(amount).map_err(|e| sqlx::Error::Encode(Box::new(e)))?;
+
         sqlx::query(
             r#"
             UPDATE products
             SET last_bid_price = $1,
-                bids_count = bids_count + 1
+                bids_count = COALESCE(bids_count, 0) + 1
             WHERE id = $2
             "#,
         )
-        .bind(amount as i64)
+        .bind(amount_i64)
         .bind(product_id)
         .execute(&mut *tx)
         .await?;
 
         sqlx::query(
             r#"
-            INSERT INTO product_bids (product_id, user_id, amount, created_at)
-            VALUES ($1, $2, $3, $4)
+            INSERT INTO product_bids (product_id, user_id, amount)
+            VALUES ($1, $2, $3)
             "#,
         )
         .bind(product_id)
         .bind(user_id)
-        .bind(amount as i64)
-        .bind(Utc::now())
+        .bind(amount_i64)
         .execute(&mut *tx)
         .await?;
 
         tx.commit().await?;
-
         Ok(BidResult::Success)
-    }
-}
-
-impl<'r> sqlx::FromRow<'r, sqlx::postgres::PgRow> for ProductBidValidationData {
-    fn from_row(row: &'r sqlx::postgres::PgRow) -> Result<Self, sqlx::Error> {
-        use sqlx::Row;
-        Ok(ProductBidValidationData {
-            status: row.try_get("status")?,
-            last_bid_price: row.try_get("last_bid_price")?,
-            price: row.try_get("price")?,
-            auction_end_date: row.try_get("auction_end_date")?,
-        })
     }
 }

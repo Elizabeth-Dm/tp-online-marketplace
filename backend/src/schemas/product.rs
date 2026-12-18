@@ -31,6 +31,7 @@ pub struct ProductQuestion {
 #[derive(ToSchema, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BaseProductData {
+    pub id: i64,
     pub name: String,
     pub description: String,
     pub kind: ProductKind,

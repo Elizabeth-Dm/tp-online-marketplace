@@ -1,5 +1,6 @@
-import type { CreateAxiosDefaults } from "axios"
+import type { CreateAxiosDefaults, InternalAxiosRequestConfig } from "axios"
 import axios from "axios"
+import { TokenManager } from "./token-manager"
 
 let PROTOCOL = "http"
 let HOSTNAME = process.env.NODE_ENV == "production" ? "127.0.0.1" : window.location.host
@@ -13,3 +14,13 @@ const baseConfig: CreateAxiosDefaults = {
 }
 
 export const client = axios.create(baseConfig)
+
+export const requestInterceptor = async (config: InternalAxiosRequestConfig) => {
+  const token = TokenManager.getApiToken()
+
+  config.headers.Authorization = token ? `Bearer ${token}` : undefined
+  return config
+}
+
+
+client.interceptors.request.use(requestInterceptor)
