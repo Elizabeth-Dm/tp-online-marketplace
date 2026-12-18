@@ -1,24 +1,14 @@
 import type { AxiosResponse } from "axios";
 import type { AnswerQuestionRequest, AskQuestionRequest, CreateProductRequest, EditProductRequest, ProductData, ProductParams } from "../../../types.gen";
+import { catalogProducts } from "../../data/catalog";
 import { fakeAxiosResponse } from "../helpers";
 
 export async function getProductById(_id: number): Promise<AxiosResponse<ProductData | undefined>> {
-    // return fakeAxiosResponse({
-    //     ...
-    // });
-
-    return fakeAxiosResponse(undefined);
+    return fakeAxiosResponse(catalogProducts[0]);
 }
 
 export async function getProducts(_params: ProductParams): Promise<AxiosResponse<ProductData[]>> {
-    // params.category
-    // params.priceFrom
-
-    // return fakeAxiosResponse([{
-    //     ...
-    // }]);
-
-    return fakeAxiosResponse([]);
+    return fakeAxiosResponse(catalogProducts);
 }
 
 export async function askQuestionForProduct(_id: number, _data: AskQuestionRequest): Promise<AxiosResponse<null>> {
@@ -30,8 +20,7 @@ export async function answerToQuestionForProduct({product_id: _p, question_id: _
 }
 
 export async function createProduct(_data: CreateProductRequest): Promise<AxiosResponse<ProductData>> {
-    // ! TODO: fill data
-    return fakeAxiosResponse({} as ProductData);
+    return fakeAxiosResponse(catalogProducts[0]);
 }
 
 export async function editProduct(_data: EditProductRequest): Promise<AxiosResponse<null>> {

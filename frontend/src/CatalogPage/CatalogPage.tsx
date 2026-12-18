@@ -1,14 +1,9 @@
-﻿import { useState, useMemo } from "preact/hooks";
-import type { ProductData, ProductKind } from "../../types.gen";
+﻿import { useState, useMemo, useEffect } from "preact/hooks";
+import type { ProductData, ProductKind, ProductParams } from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { FavoriteCard } from "../components/FavoriteCard/FavoriteCard";
-import crabImg from "../assets/images/краб.svg";
-import figurineImg from "../assets/images/Фигурка.svg";
-import memeImg from "../assets/images/мем.svg";
-import lampImg from "../assets/images/Краб в подводжвном мире.svg";
-import pawsImg from "../assets/images/Лапы.svg";
-import setImg from "../assets/images/Набор.svg";
+import { getProducts } from "../api/methods/products";
 import "./CatalogPage.scss";
 
 type CategoryFilter = "all" | ProductKind;
@@ -21,98 +16,12 @@ const CATEGORIES: { value: CategoryFilter; label: string }[] = [
   { value: "clothing", label: "Одежда" },
 ];
 
-const mockProducts: ProductData[] = [
-  {
-    name: "Фигурка сувенирная «Краб»",
-    description: "Коллекционная сувенирная фигурка ручной работы",
-    kind: "collectible",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [crabImg],
-    type: "auction",
-    auctionEndDate: new Date(Date.now() + 2 * 24 * 3600_000 + 14 * 3600_000).toISOString(),
-    bidsCount: 12,
-    lastBidPrice: 4293,
-  },
-  {
-    name: "Фигурки итальянские мемы",
-    description: "Набор коллекционных мини-фигурок",
-    kind: "collectible",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [memeImg],
-    type: "auction",
-    auctionEndDate: new Date(Date.now() + 18 * 3600_000).toISOString(),
-    bidsCount: 3,
-    lastBidPrice: 123,
-  },
-  {
-    name: "Статуэтка «Краб»",
-    description: "Декоративная статуэтка для интерьера",
-    kind: "home",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [figurineImg],
-    type: "default",
-    price: 2150,
-    rating: 4.5,
-    reviewsCount: 14,
-  },
-  {
-    name: "Лапы настоящей вязанки",
-    description: "Тёплый вязаный аксессуар",
-    kind: "clothing",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [pawsImg],
-    type: "default",
-    price: 3890,
-    rating: 4.8,
-    reviewsCount: 32,
-  },
-  {
-    name: "Набор статуэток «Краб»",
-    description: "Подарочный набор из трёх статуэток",
-    kind: "collectible",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [setImg],
-    type: "auction",
-    auctionEndDate: new Date(Date.now() + 4 * 24 * 3600_000 + 5 * 3600_000).toISOString(),
-    bidsCount: 7,
-    lastBidPrice: 350,
-  },
-  {
-    name: "Краб в подводном мире",
-    description: "Декоративный ночник с подсветкой",
-    kind: "electronic",
-    status: "active",
-    questions: [],
-    sellerAvatarUrl: "",
-    sellerName: "Томские сувениры",
-    photos: [lampImg],
-    type: "default",
-    price: 890,
-    rating: 4.6,
-    reviewsCount: 9,
-  },
-];
-
 type SortOption = "newest" | "price-asc" | "price-desc" | "rating";
 
 export function CatalogPage() {
   const query = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
 
+  const [products, setProducts] = useState<ProductData[]>([]);
   const [selectedKind, setSelectedKind] = useState<CategoryFilter>("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -127,6 +36,21 @@ export function CatalogPage() {
     isDefault: true,
   });
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+
+  useEffect(() => {
+    getProducts({} as ProductParams).then((response) => {
+      const text = query.toLowerCase();
+      setProducts(
+        text
+          ? response.data.filter(
+              (product) =>
+                product.name.toLowerCase().includes(text) ||
+                product.description.toLowerCase().includes(text),
+            )
+          : response.data,
+      );
+    });
+  }, []);
 
   const handleApply = () => {
     setAppliedFilters({
@@ -157,7 +81,7 @@ export function CatalogPage() {
     const getActualPrice = (item: ProductData) =>
       item.type === "auction" ? item.lastBidPrice : item.price;
 
-    const result = mockProducts.filter((item) => {
+    const result = products.filter((item) => {
       if (appliedFilters.kind !== "all" && item.kind !== appliedFilters.kind) {
         return false;
       }
@@ -188,7 +112,7 @@ export function CatalogPage() {
       }
       return 0;
     });
-  }, [appliedFilters, sortBy]);
+  }, [products, appliedFilters, sortBy]);
 
   return (
     <div class="catalog-page">
@@ -196,7 +120,9 @@ export function CatalogPage() {
       <main class="catalog">
         <div class="catalog__header">
           <div>
-            <h1 class="catalog__title">Каталог</h1>
+            <h1 class="catalog__title">
+              {query ? `Результаты поиска: «${query}»` : "Каталог"}
+            </h1>
             <p class="catalog__subtitle">Найдено {filteredProducts.length} товаров</p>
           </div>
 

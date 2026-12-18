@@ -1,22 +1,38 @@
+import { useState } from "preact/hooks";
+import { Button } from "../Button/Button";
 import { Input } from "../Input/Input";
-import logoImg from "../../assets/images/logo.svg";
 import "./Header.scss";
 
 export function Header() {
+  const [search, setSearch] = useState(
+    new URLSearchParams(window.location.search).get("q") ?? "",
+  );
+
+  const handleSearch = (e: Event) => {
+    e.preventDefault();
+    const text = search.trim();
+    window.location.href = text
+      ? `/catalog?q=${encodeURIComponent(text)}`
+      : "/catalog";
+  };
+
   return (
     <header class="header">
       <div class="header__container">
         <div class="header__left">
           <a href="/" class="header__logo">
-            <img src={logoImg} class="header__logo-icon" alt="Логотип" />
-            <span>Открытый торг</span>
+            <div class="header__logo-icon"></div>
+            <span>Название</span>
           </a>
-          <a href="/catalog" class="btn btn--primary">
+          <Button
+            variant="primary"
+            onClick={() => (window.location.href = "/catalog")}
+          >
             Каталог
-          </a>
+          </Button>
         </div>
 
-        <div class="header__search">
+        <form class="header__search" onSubmit={handleSearch}>
           <svg
             class="header__search-icon"
             width="18"
@@ -31,8 +47,14 @@ export function Header() {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <Input class="header__search-input" type="text" placeholder="Поиск" />
-        </div>
+          <Input
+            class="header__search-input"
+            type="text"
+            placeholder="Поиск"
+            value={search}
+            onInput={(e) => setSearch(e.currentTarget.value)}
+          />
+        </form>
 
         <div class="header__right">
           <button
@@ -59,6 +81,23 @@ export function Header() {
             </svg>
           </button>
 
+          <button class="header__icon-btn" aria-label="Уведомления">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span class="header__badge">3</span>
+          </button>
+
           <button
             class="header__icon-btn"
             aria-label="Избранное"
@@ -78,7 +117,11 @@ export function Header() {
             </svg>
           </button>
 
-          <a href="/account" class="btn btn--primary">
+          <a
+            href="/login"
+            class="btn btn--primary"
+            onClick={() => (window.location.href = "/login")}
+          >
             Пользователь
           </a>
         </div>

@@ -4,7 +4,7 @@ import { orders } from "../../data/orders";
 import { fakeAxiosResponse } from "../helpers";
 
 export async function getOrders(): Promise<AxiosResponse<OrderData[]>> {
-  return fakeAxiosResponse([])
+  return fakeAxiosResponse(orders)
 }
 
 export async function makeOrder(_data: CreateOrderRequest): Promise<AxiosResponse<null>> {
