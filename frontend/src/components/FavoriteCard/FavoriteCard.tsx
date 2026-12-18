@@ -1,3 +1,4 @@
+
 import { Button } from "../Button/Button";
 import type { ProductData } from "../../../types.gen";
 import "./FavoriteCard.scss";
@@ -9,6 +10,14 @@ interface FavoriteCardProps {
 export function FavoriteCard({ item }: FavoriteCardProps) {
   const isAuction = item.type === "auction";
   const price = isAuction ? item.lastBidPrice : item.price;
+
+  const handleBuy = () => {
+    window.location.href = "/checkout";
+  };
+
+  const handleOffer = () => {
+    window.location.href = "/bid";
+  };
 
   return (
     <article class="fav-card">
@@ -63,18 +72,20 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
         <div class="fav-card__price">{price} ₽</div>
 
         <div class="fav-card__buttons">
-          <Button
-            variant="primary"
-            class="fav-card__btn-buy"
-            disabled
-          >
-            Купить
-          </Button>
+          {!isAuction && (
+            <Button
+              variant="primary"
+              class="fav-card__btn-buy"
+              onClick={handleBuy}
+            >
+              Купить
+            </Button>
+          )}
 
           <Button
             variant="secondary"
             class="fav-card__btn-offer"
-            disabled
+            onClick={handleOffer}
           >
             Предложить цену
           </Button>

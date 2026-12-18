@@ -101,9 +101,8 @@ export function Header() {
           </button>
 
           <a
-            href="/login"
+            href="/account"
             class="btn btn--primary"
-            onClick={() => (window.location.href = "/login")}
           >
             Пользователь
           </a>
