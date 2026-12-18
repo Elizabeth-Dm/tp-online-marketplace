@@ -1,7 +1,14 @@
-﻿use super::dto::{AnswerQuestionRequest, AskQuestionRequest, PasswordResetRequest};
+﻿use crate::api::routes::catalog::bids::place_bid_handler;
+use crate::api::routes::catalog::schemas::{
+    AnswerQuestionRequest, AskQuestionRequest, CreateProductRequest, EditProductRequest,
+};
 use crate::app_state::AppState;
-use crate::services::catalog::filters::ProductParams;
+use crate::schemas::product::{
+    BaseProductData, DefaultProductData, ProductData, ProductParams, ProductStatus,
+};
 use crate::services::catalog::questions::{AnswerResult, QuestionResult};
+use axum::Router;
+use axum::routing::{get, post, put};
 use axum::{
     Json,
     extract::{Path, Query, State},
@@ -39,24 +46,6 @@ pub async fn get_product_handler(
             eprintln!("Database error fetching product {}: {:?}", id, err);
             (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
         }
-    }
-}
-
-pub async fn password_reset_handler(
-    State(state): State<AppState>,
-    Json(payload): Json<PasswordResetRequest>,
-) -> impl IntoResponse {
-    match state
-        .interaction_service
-        .request_password_reset(&payload.email)
-        .await
-    {
-        Ok(_) => (
-            StatusCode::OK,
-            Json("If account exists, email will be sent"),
-        )
-            .into_response(),
-        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response(),
     }
 }
 
@@ -105,4 +94,48 @@ pub async fn answer_question_handler(
             (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
         }
     }
+}
+
+pub async fn _create_product(
+    // State(state): State<AppState>,
+    Json(payload): Json<CreateProductRequest>,
+) -> impl IntoResponse {
+    let product = ProductData::Default(DefaultProductData {
+        base: BaseProductData {
+            name: payload.name,
+            description: payload.description,
+            kind: payload.kind,
+            status: ProductStatus::Active,
+            seller_name: payload.seller_name,
+            seller_avatar_url: payload.seller_avatar_url,
+            photos: payload.photos,
+            questions: Vec::new(),
+        },
+        price: payload.price,
+        rating: 0,
+        reviews_count: 0,
+    });
+
+    (StatusCode::OK, Json(product)).into_response()
+}
+
+pub async fn _edit_product(
+    // State(state): State<AppState>,
+    Json(_payload): Json<EditProductRequest>,
+) -> impl IntoResponse {
+    (StatusCode::OK, Json("ok")).into_response()
+}
+
+pub fn get_router() -> Router<AppState> {
+    Router::new()
+        .route("/products", get(list_products_handler))
+        .route("/products/{id}", get(get_product_handler))
+        .route("/products/{id}/bid", post(place_bid_handler))
+        .route("/products/{id}/questions", post(ask_question_handler))
+        .route(
+            "/products/{product_id}/questions/{question_id}/answer",
+            post(answer_question_handler),
+        )
+        .route("/create-product", post(_create_product))
+        .route("/edit-product", put(_edit_product))
 }

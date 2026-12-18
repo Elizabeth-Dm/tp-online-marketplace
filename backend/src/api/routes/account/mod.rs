@@ -1,4 +1,4 @@
 mod endpoints;
-mod schemas;
 
+pub mod schemas;
 pub use endpoints::get_router;

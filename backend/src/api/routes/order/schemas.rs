@@ -1,6 +1,7 @@
 ﻿use serde::Deserialize;
+use utoipa::ToSchema;
 
-#[derive(Deserialize)]
+#[derive(ToSchema, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateOrderRequest {
     pub product_id: i64,

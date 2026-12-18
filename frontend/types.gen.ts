@@ -12,6 +12,14 @@ export type AccountData = ProfileData & {
 
 export type AccountKind = 'admin' | 'seller' | 'buyer';
 
+export type AnswerQuestionRequest = {
+    answer: string;
+};
+
+export type AskQuestionRequest = {
+    question: string;
+};
+
 export type AuctionProductData = BaseProductData & {
     auctionEndDate: string;
     bidsCount: number;
@@ -29,11 +37,41 @@ export type BaseProductData = {
     status: ProductStatus;
 };
 
+export type CreateOrderRequest = {
+    address: string;
+    comment: string;
+    phoneNumber: string;
+    productId: number;
+};
+
+export type CreateProductRequest = {
+    description: string;
+    kind: ProductKind;
+    name: string;
+    photos: Array<string>;
+    price: number;
+    sellerAvatarUrl: string;
+    sellerName: string;
+};
+
+export type CredentialsData = {
+    login: string;
+    password: string;
+};
+
 export type DefaultProductData = BaseProductData & {
     price: number;
     rating: number;
     reviewsCount: number;
 };
+
+export type EditProductRequest = {
+    description: string;
+    name: string;
+    price: number;
+};
+
+export type ListProductsCategory = 'all' | 'collectible' | 'home' | 'electronic' | 'clothing';
 
 export type OrderData = {
     address: string;
@@ -53,6 +91,22 @@ export type OrderData = {
 
 export type OrderStatus = 'awaitPayment' | 'awaitShipment' | 'delivering' | 'complete';
 
+export type PasswordResetRequest = {
+    email: string;
+};
+
+export type PlaceBidRequest = {
+    amount: number;
+    userId: number;
+};
+
+export type ProductBid = {
+    amount: number;
+    userFirstName: string;
+    userId: number;
+    userLastName: string;
+};
+
 export type ProductData = (DefaultProductData & {
     type: 'default';
 }) | (AuctionProductData & {
@@ -60,6 +114,14 @@ export type ProductData = (DefaultProductData & {
 });
 
 export type ProductKind = 'collectible' | 'home' | 'electronic' | 'clothing';
+
+export type ProductParams = {
+    category?: ListProductsCategory | null;
+    priceFrom?: number | null;
+    priceTo?: number | null;
+    salesType?: Array<ProductStatus> | null;
+    search?: string | null;
+};
 
 export type ProductQuestion = {
     answer?: string | null;
@@ -75,9 +137,22 @@ export type ProfileData = {
     userId: number;
 };
 
+export type RegisterData = {
+    firstName: string;
+    kind: AccountKind;
+    lastName: string;
+    login: string;
+    password: string;
+};
+
 export type ReviewData = {
     comment: string;
     firstName: string;
     lastName: string;
     rating: number;
+};
+
+export type SuccessAuthData = {
+    access_token: string;
+    profile: ProfileData;
 };

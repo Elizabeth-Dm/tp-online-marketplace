@@ -1,7 +1,7 @@
-﻿use super::filters::{CatalogFilter, ProductParams};
+﻿use super::filters::CatalogFilter;
 use crate::schemas::product::{
     AuctionProductData, BaseProductData, DefaultProductData, ProductData, ProductKind,
-    ProductQuestion, ProductStatus,
+    ProductParams, ProductQuestion, ProductStatus,
 };
 use sqlx::{PgPool, Postgres};
 

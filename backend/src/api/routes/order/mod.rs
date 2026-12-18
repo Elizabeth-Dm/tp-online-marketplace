@@ -1,14 +1,4 @@
-﻿pub mod dto;
-pub mod endpoints;
+﻿mod endpoints;
 
-use crate::app_state::AppState;
-use axum::{
-    Router,
-    routing::{get, post},
-};
-
-pub fn get_router() -> Router<AppState> {
-    Router::new()
-        .route("/", post(endpoints::create_order_handler))
-        .route("/", get(endpoints::list_orders_handler))
-}
+pub mod schemas;
+pub use endpoints::get_router;
