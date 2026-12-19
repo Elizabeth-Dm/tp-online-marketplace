@@ -66,10 +66,10 @@ impl CatalogFilter {
         }
 
         if let Some(types) = params.sales_type.filter(|t| !t.is_empty()) {
-            qb.push(" AND p.status IN (");
+            qb.push(" AND LOWER(p.status) IN (");
             let mut separated = qb.separated(", ");
             for t in types {
-                separated.push_bind(t.as_ref().to_owned());
+                separated.push_bind(t.as_ref().to_ascii_lowercase());
             }
             qb.push(")");
         }

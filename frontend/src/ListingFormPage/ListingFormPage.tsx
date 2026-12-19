@@ -17,6 +17,7 @@ import {
   editProduct,
   getSellerProducts,
 } from "../api/methods/products";
+import { API_BASE_URL } from "../api/client";
 
 const KINDS: { value: ProductKind; label: string }[] = [
   { value: "collectible", label: "Коллекционное" },
@@ -59,7 +60,7 @@ export function ListingFormPage(_props: { path?: string }) {
 
     getSellerProducts()
       .then(({ data }) => {
-        const product = data[id - 1] as ProductData | undefined;
+        const product = data.filter((val)=>val.id == id).at(0);
 
         if (!product) {
           setError("Объявление не найдено");
@@ -286,7 +287,7 @@ export function ListingFormPage(_props: { path?: string }) {
                             }}
                           >
                             <img
-                              src={image.preview}
+                              src={`${API_BASE_URL}${image.preview}`}
                               alt={`Фотография товара ${index + 1}`}
                               style={{
                                 width: "140px",

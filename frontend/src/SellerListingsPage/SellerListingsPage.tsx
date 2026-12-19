@@ -5,6 +5,7 @@ import { AccountMenu } from "../components/AccountMenu/AccountMenu";
 import { Button } from "../components/Button/Button";
 import "../styles/seller.scss";
 import { getSellerProducts } from "../api/methods/products";
+import { API_BASE_URL } from "../api/client";
 
 export function SellerListingsPage(_props: { path?: string }) {
   const [listings, setListings] = useState<ProductData[]>([]);
@@ -51,7 +52,7 @@ export function SellerListingsPage(_props: { path?: string }) {
                       style={{
                         backgroundImage:
                           item.photos.length > 0
-                            ? `url(${item.photos[0]})`
+                            ? `url(${API_BASE_URL}${item.photos[0]})`
                             : "none",
                       }}
                     />

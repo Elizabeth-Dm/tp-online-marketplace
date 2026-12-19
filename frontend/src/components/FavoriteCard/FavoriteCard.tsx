@@ -2,6 +2,7 @@
 import { Button } from "../Button/Button";
 import type { ProductData } from "../../../types.gen";
 import "./FavoriteCard.scss";
+import { API_BASE_URL } from "../../api/client";
 
 interface FavoriteCardProps {
   item: ProductData;
@@ -34,7 +35,7 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
             style={{
               backgroundImage:
                 item.photos.length > 0
-                  ? `url(${item.photos[0]})`
+                  ? `url(${API_BASE_URL}${item.photos[0]})`
                   : "none",
             }}
           />

@@ -6,7 +6,7 @@ let PROTOCOL = "http"
 let HOSTNAME = process.env.NODE_ENV == "production" ? "127.0.0.1" : window.location.host
 
 
-const API_BASE_URL = `${PROTOCOL}://${HOSTNAME}/api`
+export const API_BASE_URL = `${PROTOCOL}://${HOSTNAME}/api`
 
 const baseConfig: CreateAxiosDefaults = {
   baseURL: API_BASE_URL,

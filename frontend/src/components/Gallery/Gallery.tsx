@@ -1,6 +1,7 @@
 ﻿import { useState } from "preact/hooks";
 import { ChevronLeftIcon, ChevronRightIcon, ImageIcon } from "../Icons/Icons";
 import "./Gallery.scss";
+import { API_BASE_URL } from "../../api/client";
 
 type GalleryProps = {
   images: string[];
@@ -17,7 +18,7 @@ export function Gallery({ images, alt }: GalleryProps) {
     <div class="gallery">
       <div class="gallery__main">
         {images[current] ? (
-          <img class="gallery__img" src={images[current]} alt={alt} />
+          <img class="gallery__img" src={`${API_BASE_URL}${images[current]}`} alt={alt} />
         ) : (
           <ImageIcon class="gallery__placeholder" size={48} />
         )}
@@ -51,7 +52,7 @@ export function Gallery({ images, alt }: GalleryProps) {
             aria-current={index === current}
             onClick={() => setCurrent(index)}
           >
-            {src && <img class="gallery__thumb-img" src={src} alt="" />}
+            {src && <img class="gallery__thumb-img" src={`${API_BASE_URL}${src}`} alt="" />}
           </button>
         ))}
       </div>

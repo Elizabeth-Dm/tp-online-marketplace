@@ -24,7 +24,14 @@ export async function getProductById(id: number): Promise<AxiosResponse<ProductD
 }
 
 export async function getProducts(params: ProductParams): Promise<AxiosResponse<ProductData[]>> {
-    return client.get("/catalog/products", { params });
+    const query = {
+        ...params,
+        salesType: Array.isArray(params.salesType)
+            ? params.salesType.join(",")
+            : params.salesType,
+    };
+
+    return client.get("/catalog/products", { params: query });
 }
 
 export async function getSellerProducts(): Promise<AxiosResponse<ProductData[]>> {
