@@ -1,5 +1,5 @@
-﻿
-import { useState } from "preact/hooks";
+﻿import { useEffect, useState } from "preact/hooks";
+import type { ProductData } from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { AuctionPanel } from "../components/AuctionPanel/AuctionPanel";
 import { Avatar } from "../components/Avatar/Avatar";
@@ -13,32 +13,127 @@ import { QuestionForm } from "../components/QuestionForm/QuestionForm";
 import { QuestionItem } from "../components/QuestionItem/QuestionItem";
 import { ReviewItem } from "../components/ReviewItem/ReviewItem";
 import { ReviewModal } from "../components/ReviewModal/ReviewModal";
-import { productCard, type Question } from "../data/productCard";
 import { getReviews } from "../data/reviewsCache";
-import { askQuestionForProduct } from "../api/methods/products";
+import {
+  askQuestionForProduct,
+  getProductById,
+} from "../api/methods/products";
 import "./ProductPage.scss";
 
-export function ProductPage() {
-  const {
-    id,
-    name,
-    price,
-    bidsCount,
-    endsInSeconds,
-    seller,
-    breadcrumbs,
-    description,
-    images,
-  } = productCard;
+interface Question {
+  author: string;
+  text: string;
+  answer: string;
+}
 
-  const [questions, setQuestions] = useState<Question[]>(productCard.questions);
-  const [reviews, setReviews] = useState(() => getReviews(id));
+export function ProductPage() {
+  const productId = Number(
+    new URLSearchParams(window.location.search).get("id"),
+  );
+
+  const [product, setProduct] = useState<ProductData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [reviews, setReviews] = useState(() =>
+    Number.isInteger(productId) && productId > 0
+      ? getReviews(productId)
+      : [],
+  );
+
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [questionError, setQuestionError] = useState("");
 
+  useEffect(() => {
+    let isActive = true;
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      setLoadError("Некорректный идентификатор товара.");
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadError("");
+    setProduct(null);
+
+    getProductById(productId)
+      .then((response) => {
+        if (!isActive) return;
+
+        if (!response.data) {
+          setLoadError("Товар не найден.");
+          return;
+        }
+
+        setProduct(response.data);
+
+        setQuestions(
+          response.data.questions.map((question) => ({
+            author: "Пользователь",
+            text: question.question,
+            answer: question.answer ?? "",
+          })),
+        );
+
+        setReviews(getReviews(productId));
+      })
+      .catch((error) => {
+        console.error("Ошибка загрузки товара:", error);
+
+        if (isActive) {
+          setLoadError("Не удалось загрузить товар. Попробуйте позже.");
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [productId]);
+
+  if (isLoading) {
+    return (
+      <div class="product-page">
+        <Header />
+        <main class="product-page__main">
+          <p>Загрузка товара...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (loadError || !product) {
+    return (
+      <div class="product-page">
+        <Header />
+        <main class="product-page__main">
+          <p class="product-page__error">
+            {loadError || "Товар не найден."}
+          </p>
+          <Button onClick={() => (window.location.href = "/catalog")}>
+            Вернуться в каталог
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
+  const isAuction = product.type === "auction";
+
+  const price = isAuction
+    ? product.lastBidPrice
+    : product.price;
+
   const averageRating = reviews.length
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) /
+      reviews.length
     : 0;
 
   const averageText = averageRating.toLocaleString("ru-RU", {
@@ -49,21 +144,18 @@ export function ProductPage() {
   const addQuestion = async (text: string) => {
     const questionText = text.trim();
 
-    if (!questionText) {
-      return;
-    }
+    if (!questionText) return;
 
     try {
       setQuestionError("");
 
-      await askQuestionForProduct(id, {
+      await askQuestionForProduct(product.id, {
         question: questionText,
       });
 
       setQuestions((prev) => [
         ...prev,
         {
-          id: Date.now(),
           author: "Вы",
           text: questionText,
           answer: "",
@@ -75,6 +167,8 @@ export function ProductPage() {
     }
   };
 
+  const breadcrumbs = ["Каталог", product.name];
+
   return (
     <div class="product-page">
       <Header />
@@ -83,20 +177,33 @@ export function ProductPage() {
         <Breadcrumbs items={breadcrumbs} />
 
         <div class="product-page__grid">
-          <Card class="product-page__gallery" aria-label="Фотографии товара">
-            <Gallery images={images} alt={name} />
+          <Card
+            class="product-page__gallery"
+            aria-label="Фотографии товара"
+          >
+            <Gallery
+              images={product.photos}
+              alt={product.name}
+            />
           </Card>
 
-          <Card class="product-page__info" aria-labelledby="product-title">
+          <Card
+            class="product-page__info"
+            aria-labelledby="product-title"
+          >
             <div class="product-page__title-row">
               <h1 class="product-page__title" id="product-title">
-                {name}
+                {product.name}
               </h1>
 
               <div class="product-page__icons">
-                <IconButton label="В корзину">
+                <IconButton
+                  label="В корзину"
+                  onClick={() => (window.location.href = "/basket")}
+                >
                   <BasketIcon />
                 </IconButton>
+
                 <IconButton
                   label="В избранное"
                   active={isFavorite}
@@ -109,56 +216,86 @@ export function ProductPage() {
             </div>
 
             <div class="product-page__seller">
-              <Avatar letter={seller.charAt(0)} size="sm" />
-              <span class="product-page__seller-name">{seller}</span>
+              <Avatar
+                letter={product.sellerName.charAt(0)}
+                size="sm"
+              />
+              <span class="product-page__seller-name">
+                {product.sellerName}
+              </span>
             </div>
 
-            <AuctionPanel
-              price={price}
-              bidsCount={bidsCount}
-              endsInSeconds={endsInSeconds}
-            />
+            {isAuction ? (
+              <AuctionPanel
+                price={price}
+                bidsCount={product.bidsCount}
+                endsInSeconds={Math.max(
+                  0,
+                  Math.floor(
+                    (new Date(product.auctionEndDate).getTime() -
+                      Date.now()) /
+                      1000,
+                  ),
+                )}
+              />
+            ) : (
+              <div class="product-page__price">
+                {price.toLocaleString("ru-RU")} ₽
+              </div>
+            )}
 
             <div class="product-page__actions">
               <Button
                 block
-                onClick={() => (window.location.href = "/checkout")}
+                onClick={() =>
+                  (window.location.href = `/checkout?productId=${product.id}`)
+                }
               >
                 Купить
               </Button>
-              <Button
-                variant="secondary"
-                block
-                onClick={() => (window.location.href = `/bid?productId=${id}`)}
-              >
-                Предложить цену
-              </Button>
+
+              {isAuction && (
+                <Button
+                  variant="secondary"
+                  block
+                  onClick={() =>
+                    (window.location.href = `/bid?productId=${product.id}`)
+                  }
+                >
+                  Предложить цену
+                </Button>
+              )}
             </div>
 
             <div class="product-page__description">
               <h2 class="product-page__subtitle">Описание</h2>
-              {description.map((line) => (
-                <p class="product-page__description-line" key={line}>
-                  {line}
-                </p>
-              ))}
+              <p class="product-page__description-line">
+                {product.description}
+              </p>
             </div>
           </Card>
 
-          <Card class="product-page__reviews" aria-labelledby="reviews-title">
+          <Card
+            class="product-page__reviews"
+            aria-labelledby="reviews-title"
+          >
             <header class="product-page__card-head">
-              <h2 class="product-page__card-title" id="reviews-title">
+              <h2
+                class="product-page__card-title"
+                id="reviews-title"
+              >
                 Отзывы
               </h2>
+
               <span class="product-page__summary">
                 ★ {averageText} · {reviews.length}
               </span>
             </header>
 
             <div class="product-page__list">
-              {reviews.map((review, i) => (
+              {reviews.map((review, index) => (
                 <ReviewItem
-                  key={`${i}-${review.firstName}-${review.rating}`}
+                  key={`${index}-${review.firstName}-${review.rating}`}
                   review={review}
                 />
               ))}
@@ -172,26 +309,45 @@ export function ProductPage() {
               Оставить отзыв
             </Button>
 
-            <a class="product-page__link" href={`/reviews?productId=${id}`}>
+            <a
+              class="product-page__link"
+              href={`/reviews?productId=${product.id}`}
+            >
               Все отзывы →
             </a>
           </Card>
 
-          <Card class="product-page__questions" aria-labelledby="questions-title">
-            <h2 class="product-page__card-title" id="questions-title">
+          <Card
+            class="product-page__questions"
+            aria-labelledby="questions-title"
+          >
+            <h2
+              class="product-page__card-title"
+              id="questions-title"
+            >
               Вопросы
             </h2>
 
             <div class="product-page__list">
-              {questions.map((question) => (
-                <QuestionItem key={question.id} question={question} />
+              {questions.map((question, index) => (
+                <QuestionItem
+                  key={index}
+                  question={{
+                    id: index,
+                    author: question.author,
+                    text: question.text,
+                    answer: question.answer,
+                  }}
+                />
               ))}
             </div>
 
             <QuestionForm onSubmit={addQuestion} />
 
             {questionError && (
-              <p class="product-page__error">{questionError}</p>
+              <p class="product-page__error">
+                {questionError}
+              </p>
             )}
           </Card>
         </div>
@@ -200,10 +356,10 @@ export function ProductPage() {
       <ReviewModal
         isOpen={isReviewOpen}
         onClose={() => setIsReviewOpen(false)}
-        productName={name}
-        productId={id}
+        productName={product.name}
+        productId={product.id}
         orderId={0}
-        onSent={() => setReviews(getReviews(id))}
+        onSent={() => setReviews(getReviews(product.id))}
       />
     </div>
   );

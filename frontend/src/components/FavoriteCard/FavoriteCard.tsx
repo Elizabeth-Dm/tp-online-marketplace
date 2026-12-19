@@ -11,19 +11,21 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
   const isAuction = item.type === "auction";
   const price = isAuction ? item.lastBidPrice : item.price;
 
+  const productUrl = `/product?id=${item.id}`;
+
   const handleBuy = () => {
-    window.location.href = "/checkout";
+    window.location.href = `/checkout?productId=${item.id}`;
   };
 
   const handleOffer = () => {
-    window.location.href = "/bid";
+    window.location.href = `/bid?productId=${item.id}`;
   };
 
   return (
     <article class="fav-card">
       <div class="fav-card__image-wrap">
         <a
-          href="/product"
+          href={productUrl}
           class="fav-card__image-link"
           aria-label={item.name}
         >
@@ -37,58 +39,53 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
             }}
           />
         </a>
-
-        <div class="fav-card__badges">
-          <span
-            class={`fav-card__badge ${
-              isAuction
-                ? "fav-card__badge--auction"
-                : "fav-card__badge--default"
-            }`}
-          >
-            {isAuction ? "Аукцион" : "Купить сразу"}
-          </span>
-        </div>
       </div>
 
-      <div class="fav-card__info">
+      <div class="fav-card__content">
         <h2 class="fav-card__name">
-          <a href="/product" class="fav-card__name-link">
+          <a href={productUrl} class="fav-card__name-link">
             {item.name}
           </a>
         </h2>
 
-        <div class="fav-card__meta">
-          {!isAuction && (
-            <>
-              <span class="fav-card__rating">★ {item.rating}</span>
-              <span class="fav-card__dot">·</span>
-            </>
-          )}
+        <p class="fav-card__description">
+          {item.description}
+        </p>
 
-          <span class="fav-card__seller">{item.sellerName}</span>
+        <div class="fav-card__seller">
+          <span class="fav-card__seller-name">
+            {item.sellerName}
+          </span>
         </div>
 
-        <div class="fav-card__price">{price} ₽</div>
+        <div class="fav-card__price">
+          {price.toLocaleString("ru-RU")} ₽
+        </div>
+
+        {isAuction && (
+          <div class="fav-card__auction-info">
+            Ставок: {item.bidsCount}
+          </div>
+        )}
 
         <div class="fav-card__buttons">
-          {!isAuction && (
+          <Button
+            variant="primary"
+            class="fav-card__btn-buy"
+            onClick={handleBuy}
+          >
+            Купить
+          </Button>
+
+          {isAuction && (
             <Button
-              variant="primary"
-              class="fav-card__btn-buy"
-              onClick={handleBuy}
+              variant="secondary"
+              class="fav-card__btn-offer"
+              onClick={handleOffer}
             >
-              Купить
+              Предложить цену
             </Button>
           )}
-
-          <Button
-            variant="secondary"
-            class="fav-card__btn-offer"
-            onClick={handleOffer}
-          >
-            Предложить цену
-          </Button>
         </div>
       </div>
     </article>

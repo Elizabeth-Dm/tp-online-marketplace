@@ -1,4 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
+
+import { useEffect, useRef, useState } from "preact/hooks";
 import type {
   ProductKind,
   CreateProductRequest,
@@ -24,6 +25,11 @@ const KINDS: { value: ProductKind; label: string }[] = [
   { value: "clothing", label: "Одежда" },
 ];
 
+interface SelectedImage {
+  file: File;
+  preview: string;
+}
+
 export function ListingFormPage(_props: { path?: string }) {
   const isEdit =
     window.location.pathname.replace(/\/$/, "") === "/seller/edit";
@@ -39,6 +45,9 @@ export function ListingFormPage(_props: { path?: string }) {
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [images, setImages] = useState<SelectedImage[]>([]);
+  const imageUrls = useRef<string[]>([]);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -74,6 +83,50 @@ export function ListingFormPage(_props: { path?: string }) {
         setError("Не удалось загрузить объявление");
       });
   }, []);
+
+  useEffect(() => {
+    return () => {
+      imageUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      imageUrls.current = [];
+    };
+  }, []);
+
+  const handleImageChange = (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+
+    const newImages: SelectedImage[] = files
+      .filter((file) => file.type.startsWith("image/"))
+      .map((file) => {
+        const preview = URL.createObjectURL(file);
+        imageUrls.current.push(preview);
+
+        return {
+          file,
+          preview,
+        };
+      });
+
+    setImages((previous) => [...previous, ...newImages]);
+
+    input.value = "";
+  };
+
+  const handleRemoveImage = (index: number) => {
+    const image = images[index];
+
+    if (!image) return;
+
+    URL.revokeObjectURL(image.preview);
+
+    imageUrls.current = imageUrls.current.filter(
+      (url) => url !== image.preview,
+    );
+
+    setImages((previous) =>
+      previous.filter((_, imageIndex) => imageIndex !== index),
+    );
+  };
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -114,10 +167,12 @@ export function ListingFormPage(_props: { path?: string }) {
           photos: [],
           sellerAvatarUrl: "",
           sellerName: "Продавец",
-          isAuction: dealType == "auction",
+          isAuction: dealType === "auction",
         };
 
-        await createProduct(payload, []);
+        const imageFiles: Blob[] = images.map(({ file }) => file);
+
+        await createProduct(payload, imageFiles);
       }
 
       // window.location.href = "/seller";
@@ -200,6 +255,62 @@ export function ListingFormPage(_props: { path?: string }) {
                       <option value="default">Купить сразу</option>
                     </select>
                   </label>
+
+                  <div class="seller-form__field">
+                    <span>Фотографии товара</span>
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageChange}
+                    />
+
+                    {images.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "12px",
+                          marginTop: "12px",
+                        }}
+                      >
+                        {images.map((image, index) => (
+                          <div
+                            key={image.preview}
+                            style={{
+                              width: "140px",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "6px",
+                            }}
+                          >
+                            <img
+                              src={image.preview}
+                              alt={`Фотография товара ${index + 1}`}
+                              style={{
+                                width: "140px",
+                                height: "110px",
+                                objectFit: "cover",
+                                borderRadius: "10px",
+                              }}
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveImage(index)}
+                              style={{
+                                padding: "6px",
+                                cursor: "pointer",
+                              }}
+                            >
+                              Удалить
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
 

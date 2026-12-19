@@ -22,7 +22,7 @@ export function Header() {
         <div class="header__left">
           <a href="/" class="header__logo">
             <div class="header__logo-icon"></div>
-            <span>Название</span>
+            <span>Открытый торг</span>
           </a>
           <Button
             variant="primary"
