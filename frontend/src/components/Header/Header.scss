@@ -6,7 +6,6 @@
   background-color: #efefef;
   padding: 20px 24px;
   overflow: hidden;
-  font-family: "Nunito", sans-serif;
 
   &__container {
     width: 100%;
@@ -14,7 +13,7 @@
     margin: 0 auto;
     padding: 14px 40px;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) max-content;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 24px;
     background-color: $color-bg-white;
@@ -25,48 +24,41 @@
   &__left {
     display: flex;
     align-items: center;
-    gap: 20px;
-    flex-shrink: 0;
-
-    .btn {
-      font-size: 16px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
+    gap: 24px;
   }
 
   &__logo {
     display: flex;
     align-items: center;
     gap: 14px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 600;
     color: $color-text-main;
     text-decoration: none;
     white-space: nowrap;
 
     &-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 40px;
       height: 40px;
+      background-color: #e99c5f;
       border-radius: 10px;
-      object-fit: contain;
+      font-size: 20px;
+      font-weight: 700;
+      color: $color-text-main;
     }
   }
 
   &__search {
     position: relative;
-    width: 100%;
     min-width: 0;
-    box-sizing: border-box;
 
     .header__search-input {
-      display: block;
-      width: 100%;
-      min-width: 0;
       height: 40px;
       padding: 0 20px 0 48px;
       border: none;
-      box-sizing: border-box;
       background-color: #f1f1f1;
       box-shadow: none;
       font-size: 16px;
@@ -95,9 +87,6 @@
     display: flex;
     align-items: center;
     gap: 24px;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 1;
 
     .btn {
       font-size: 16px;
@@ -107,7 +96,6 @@
   }
 
   &__icon-btn {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;

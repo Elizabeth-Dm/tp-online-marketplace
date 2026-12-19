@@ -21,7 +21,7 @@ export function Header() {
       <div class="header__container">
         <div class="header__left">
           <a href="/" class="header__logo">
-            <div class="header__logo-icon"></div>
+            <div class="header__logo-icon">О</div>
             <span>Открытый торг</span>
           </a>
           <Button
@@ -100,10 +100,7 @@ export function Header() {
             </svg>
           </button>
 
-          <a
-            href="/account"
-            class="btn btn--primary"
-          >
+          <a href="/account" class="btn btn--primary">
             Пользователь
           </a>
         </div>
