@@ -28,14 +28,6 @@ pub async fn list_products_handler(
     State(state): State<AppState>,
     Query(params): Query<ProductParams>,
 ) -> impl IntoResponse {
-    if params
-        .search
-        .as_deref()
-        .is_some_and(|s| !s.trim().is_empty())
-    {
-        return (StatusCode::NOT_FOUND, "Search is not implemented yet").into_response();
-    }
-
     match state.catalog_service.list_products(params).await {
         Ok(products) => (StatusCode::OK, Json(products)).into_response(),
         Err(err) => db_error("fetching product list", err),

@@ -30,3 +30,7 @@ CREATE INDEX IF NOT EXISTS idx_product_questions_product_id
 
 CREATE INDEX IF NOT EXISTS idx_products_kind_status
     ON products(kind, status);
+
+
+CREATE INDEX IF NOT EXISTS idx_reviews_product_id
+    ON reviews(product_id);

@@ -74,13 +74,13 @@ export function CatalogPage() {
       priceFrom:
         appliedFilters.minPrice !== ""
           ? Number(appliedFilters.minPrice)
-          : null,
+          : undefined,
       priceTo:
         appliedFilters.maxPrice !== ""
           ? Number(appliedFilters.maxPrice)
-          : null,
+          : undefined,
       salesType,
-      search: query || null,
+      search: query || undefined,
     };
 
     setIsLoading(true);
