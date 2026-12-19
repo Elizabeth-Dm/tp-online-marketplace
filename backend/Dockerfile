@@ -18,7 +18,8 @@ RUN cargo chef cook --release --recipe-path recipe.json
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY migrations ./migrations
-COPY .sqlx ./.sqlx
+# COPY .sqlx ./.sqlx
+COPY uploads ./uploads
 
 ENV SQLX_OFFLINE=true
 
@@ -37,6 +38,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN groupadd -r appuser && useradd -r -g appuser -s /sbin/nologin appuser
 
 COPY --from=builder /app/target/release/backend /app/server
+COPY --from=builder /app/uploads /app/uploads
+COPY --from=builder /app/migrations /app/migrations
 
 RUN chown -R appuser:appuser /app
 USER appuser

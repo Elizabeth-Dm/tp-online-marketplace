@@ -287,7 +287,7 @@ export function ListingFormPage(_props: { path?: string }) {
                             }}
                           >
                             <img
-                              src={`${API_BASE_URL}${image.preview}`}
+                              src={image.preview.startsWith("blob") ? image.preview : `${API_BASE_URL}${image.preview}`}
                               alt={`Фотография товара ${index + 1}`}
                               style={{
                                 width: "140px",

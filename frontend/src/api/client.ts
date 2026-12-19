@@ -3,7 +3,7 @@ import axios from "axios"
 import { TokenManager } from "./token-manager"
 
 let PROTOCOL = "http"
-let HOSTNAME = process.env.NODE_ENV == "production" ? "127.0.0.1" : window.location.host
+let HOSTNAME = process.env.NODE_ENV == "production" ? window.location.hostname : window.location.host
 
 
 export const API_BASE_URL = `${PROTOCOL}://${HOSTNAME}/api`
