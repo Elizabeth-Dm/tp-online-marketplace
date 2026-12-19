@@ -1,37 +1,111 @@
-import { useState } from "preact/hooks"; 
+
+import { useEffect, useState } from "preact/hooks";
+import type { ProductData } from "../../types.gen";
 import { Header } from "../components/Header/Header";
 import { Button } from "../components/Button/Button";
 import { AccountMenu } from "../components/AccountMenu/AccountMenu";
-import { products } from "../data/products";
+import { getProductById } from "../api/methods/products";
+import {
+  getBasketIds,
+  removeFromBasket,
+  toggleFavorite,
+} from "../utils/productIds";
 import "./BasketPage.scss";
 
+type BasketItem = {
+  product: ProductData;
+  quantity: number;
+};
+
 export function BasketPage(_props: { path?: string }) {
-  const [basketProducts, setBasketProducts] = useState(products);
+  const [basketProducts, setBasketProducts] = useState<BasketItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadBasket() {
+      setIsLoading(true);
+      setLoadError(false);
+
+      try {
+        const ids = getBasketIds();
+
+        const responses = await Promise.all(
+          ids.map((id) => getProductById(id)),
+        );
+
+        if (!isMounted) return;
+
+        const items: BasketItem[] = responses
+          .map((response) => response.data)
+          .filter((product): product is ProductData => Boolean(product))
+          .map((product) => ({
+            product,
+            quantity: 1,
+          }));
+
+        setBasketProducts(items);
+
+        // Удаляем ID товаров, которых больше нет на сервере.
+        const validIds = items.map((item) => item.product.id);
+
+        ids
+          .filter((id) => !validIds.includes(id))
+          .forEach(removeFromBasket);
+      } catch (error) {
+        console.error("Ошибка загрузки корзины:", error);
+
+        if (isMounted) {
+          setLoadError(true);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadBasket();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const updateQuantity = (id: number, delta: number) => {
     setBasketProducts((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newQuantity = item.quantity + delta;
-          return { ...item, quantity: Math.max(1, newQuantity) };
-        }
-        return item;
-      })
+      prev.map((item) =>
+        item.product.id === id
+          ? {
+              ...item,
+              quantity: Math.max(1, item.quantity + delta),
+            }
+          : item,
+      ),
     );
   };
 
   const removeItem = (id: number) => {
-    setBasketProducts((prev) => prev.filter((item) => item.id !== id));
+    removeFromBasket(id);
+
+    setBasketProducts((prev) =>
+      prev.filter((item) => item.product.id !== id),
+    );
   };
 
+  const getPrice = (product: ProductData) =>
+    product.type === "auction" ? product.lastBidPrice : product.price;
+
   const total = basketProducts.reduce(
-    (sum, product) => sum + product.price * product.quantity,
-    0
+    (sum, item) => sum + getPrice(item.product) * item.quantity,
+    0,
   );
 
   const totalQuantity = basketProducts.reduce(
-    (sum, product) => sum + product.quantity,
-    0
+    (sum, item) => sum + item.quantity,
+    0,
   );
 
   return (
@@ -56,104 +130,121 @@ export function BasketPage(_props: { path?: string }) {
               </span>
             </div>
 
-            <div class="basket__content-inner">
-              <section class="basket__products">
-                {basketProducts.map((product) => (
-                  <article class="basket-item" key={product.id}>
-                    <div 
-                      class="basket-item__image"
-                      style={{ 
-                        backgroundImage: product.image ? `url(${product.image})` : "none" 
-                      }}
-                    >
-                      <button
-                        class="basket-item__favorite"
-                        type="button"
-                        aria-label="Избранное"
+            {isLoading ? (
+              <div class="basket__message">Загрузка...</div>
+            ) : loadError ? (
+              <div class="basket__message">
+                Не удалось загрузить корзину. Попробуйте позже.
+              </div>
+            ) : basketProducts.length === 0 ? (
+              <div class="basket__message">
+                Корзина пока пуста
+              </div>
+            ) : (
+              <div class="basket__content-inner">
+                <section class="basket__products">
+                  {basketProducts.map(({ product, quantity }) => (
+                    <article class="basket-item" key={product.id}>
+                      <div
+                        class="basket-item__image"
+                        style={{
+                          backgroundImage: product.photos[0]
+                            ? `url(${product.photos[0]})`
+                            : "none",
+                        }}
                       >
-                        ♡
-                      </button>
-                    </div>
-
-                    <div class="basket-item__info">
-                      <h2 class="basket-item__name">
-                        {product.name}
-                      </h2>
-
-                      <p class="basket-item__description">
-                        {product.description}
-                      </p>
-
-                      <span class="basket-item__price">
-                        {product.price}₽
-                      </span>
-                    </div>
-
-                    <div class="basket-item__actions">
-                      <div class="basket-item__quantity-control">
-                        <button 
-                          type="button" 
-                          onClick={() => updateQuantity(product.id, -1)}
-                          disabled={product.quantity <= 1}
+                        <button
+                          class="basket-item__favorite"
+                          type="button"
+                          aria-label="Добавить в избранное"
+                          onClick={() => toggleFavorite(product.id)}
                         >
-                          −
-                        </button>
-                        <span>{product.quantity}</span>
-                        <button 
-                          type="button" 
-                          onClick={() => updateQuantity(product.id, 1)}
-                        >
-                          +
+                          ♡
                         </button>
                       </div>
 
-                      <button
-                        class="basket-item__remove"
-                        type="button"
-                        onClick={() => removeItem(product.id)}
-                      >
-                        Удалить
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </section>
+                      <div class="basket-item__info">
+                        <h2 class="basket-item__name">
+                          {product.name}
+                        </h2>
 
-              <aside class="basket-summary">
-                <h2 class="basket-summary__title">
-                  Ваш заказ
-                </h2>
+                        <p class="basket-item__description">
+                          {product.description}
+                        </p>
 
-                <div class="basket-summary__row">
-                  <span>Количество товаров</span>
-                  <span>{totalQuantity} шт.</span>
-                </div>
+                        <span class="basket-item__price">
+                          {getPrice(product).toLocaleString("ru-RU")} ₽
+                        </span>
+                      </div>
 
-                <div class="basket-summary__row">
-                  <span>Стоимость товаров</span>
-                  <span>{total}₽</span>
-                </div>
+                      <div class="basket-item__actions">
+                        <div class="basket-item__quantity-control">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(product.id, -1)}
+                            disabled={quantity <= 1}
+                          >
+                            −
+                          </button>
 
-                <div class="basket-summary__divider" />
+                          <span>{quantity}</span>
 
-                <div class="basket-summary__total">
-                  <span>Итого</span>
-                  <span>{total}₽</span>
-                </div>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(product.id, 1)}
+                          >
+                            +
+                          </button>
+                        </div>
 
-                <Button
-                  type="button"
-                  class="basket-summary__button"
-                  onClick={() => (window.location.href = "/checkout")}
-                >
-                  Оформить заказ
-                </Button>
+                        <button
+                          class="basket-item__remove"
+                          type="button"
+                          onClick={() => removeItem(product.id)}
+                        >
+                          Удалить
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </section>
 
-                <p class="basket-summary__note">
-                  Доставка рассчитывается отдельно
-                </p>
-              </aside>
-            </div>
+                <aside class="basket-summary">
+                  <h2 class="basket-summary__title">
+                    Ваш заказ
+                  </h2>
+
+                  <div class="basket-summary__row">
+                    <span>Количество товаров</span>
+                    <span>{totalQuantity} шт.</span>
+                  </div>
+
+                  <div class="basket-summary__row">
+                    <span>Стоимость товаров</span>
+                    <span>{total.toLocaleString("ru-RU")} ₽</span>
+                  </div>
+
+                  <div class="basket-summary__divider" />
+
+                  <div class="basket-summary__total">
+                    <span>Итого</span>
+                    <span>{total.toLocaleString("ru-RU")} ₽</span>
+                  </div>
+
+                  <Button
+                    type="button"
+                    class="basket-summary__button"
+                    onClick={() => (window.location.href = "/checkout")}
+                  >
+                    Оформить заказ
+                  </Button>
+
+                  <p class="basket-summary__note">
+                    Доставка рассчитывается отдельно
+                  </p>
+                </aside>
+              </div>
+            )}
           </div>
         </div>
       </main>
