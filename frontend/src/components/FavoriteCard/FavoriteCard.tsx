@@ -1,13 +1,8 @@
 
-import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import type { ProductData } from "../../../types.gen";
-import {
-  addToBasket,
-  getFavoriteIds,
-  toggleFavorite,
-} from "../../utils/productIds";
 import "./FavoriteCard.scss";
+import { API_BASE_URL } from "../../api/client";
 
 interface FavoriteCardProps {
   item: ProductData;
@@ -16,20 +11,11 @@ interface FavoriteCardProps {
 export function FavoriteCard({ item }: FavoriteCardProps) {
   const isAuction = item.type === "auction";
   const price = isAuction ? item.lastBidPrice : item.price;
+
   const productUrl = `/product?id=${item.id}`;
 
-  const [isFavorite, setIsFavorite] = useState(
-    () => getFavoriteIds().includes(item.id),
-  );
-
-  const handleAddToBasket = () => {
-    addToBasket(item.id);
-    alert("Товар добавлен в корзину");
-  };
-
-  const handleToggleFavorite = () => {
-    toggleFavorite(item.id);
-    setIsFavorite((prev) => !prev);
+  const handleBuy = () => {
+    window.location.href = `/checkout?productId=${item.id}`;
   };
 
   const handleOffer = () => {
@@ -47,23 +33,13 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
           <div
             class="fav-card__image"
             style={{
-              backgroundImage: item.photos[0]
-                ? `url(${item.photos[0]})`
-                : "none",
+              backgroundImage:
+                item.photos.length > 0
+                  ? `url(${API_BASE_URL}${item.photos[0]})`
+                  : "none",
             }}
           />
         </a>
-
-        <button
-          type="button"
-          class="fav-card__favorite"
-          aria-label={
-            isFavorite ? "Убрать из избранного" : "Добавить в избранное"
-          }
-          onClick={handleToggleFavorite}
-        >
-          {isFavorite ? "♥" : "♡"}
-        </button>
       </div>
 
       <div class="fav-card__content">
@@ -97,9 +73,9 @@ export function FavoriteCard({ item }: FavoriteCardProps) {
           <Button
             variant="primary"
             class="fav-card__btn-buy"
-            onClick={handleAddToBasket}
+            onClick={handleBuy}
           >
-            В корзину
+            Купить
           </Button>
 
           {isAuction && (
